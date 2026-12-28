@@ -1,27 +1,26 @@
 package frc.robot.subsystems;
 
-import static edu.wpi.first.units.Units.*;
+import static org.wpilib.units.Units.*;
 
 import org.littletonrobotics.junction.Logger;
 
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation3d;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.AngularVelocity;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.SubsystemBase;
 
 import frc.lib.io.motor.MotorIO.PIDSlot;
-import frc.lib.mechanisms.flywheel.FlywheelMechanism;
-import frc.lib.util.LoggerHelper;
+import frc.lib.actuators.flywheel.FlywheelActuator;
 import frc.robot.Constants.SingleMotorConstants;
 import frc.robot.Constants.SingleMotorConstants.Setpoint;
 
 public class SingleMotor extends SubsystemBase {
 
-    private final FlywheelMechanism<?> io;
+    private final FlywheelActuator<?> io;
 
-    public SingleMotor(FlywheelMechanism<?> io)
+    public SingleMotor(FlywheelActuator<?> io)
     {
         this.io = io;
     }
@@ -29,7 +28,7 @@ public class SingleMotor extends SubsystemBase {
     @Override
     public void periodic()
     {
-        LoggerHelper.recordCurrentCommand(SingleMotorConstants.NAME, this);
+
         io.periodic();
         Logger.recordOutput("3D_Feild/0_Zero", new Pose3d[] {new Pose3d(0,0,0, new Rotation3d(0, 0, -0))});
         Logger.recordOutput("3D_Feild/1_SingleWheel", new Pose3d[] {new Pose3d(0.04445,-0.127,0.6223, new Rotation3d(0, 0, io.getPosition().in(Radians)))});

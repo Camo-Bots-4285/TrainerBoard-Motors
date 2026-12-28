@@ -1,127 +1,129 @@
-package frc.CamoBots.Rev_Hardware.Sencors;
+// package frc.CamoBots.Rev_Hardware.Sencors;
 
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+// import org.wpilib.command2.SubsystemBase;
 
-//import com.revrobotics.*;
-// import com.revrobotics.Rev2mDistanceSensor.Port;
-// import com.revrobotics.Rev2mDistanceSensor.RangeProfile;
+// //import com.revrobotics.*;
+// // import com.revrobotics.Rev2mDistanceSensor.Port;
+// // import com.revrobotics.Rev2mDistanceSensor.RangeProfile;
 
-// import com.revrobotics.REV_Sencor_Distance.*;
+// // import com.revrobotics.REV_Sencor_Distance.*;
 
 
-public class REV_Sencor_Distance extends SubsystemBase{
-//     private Rev2mDistanceSensor distSens;
+// public class REV_Sencor_Distance extends SubsystemBase{
+// //     private Rev2mDistanceSensor distSens;
 
-//     public REV_Sencor_Distance(
-//        RangeProfile rnage
+// //     public REV_Sencor_Distance(
+// //        RangeProfile rnage
         
-//     ){
-//         distSens = new Rev2mDistanceSensor(Port.kOnboard);
-//         distSens.setAutomaticMode(true);
-//         distSens.setEnabled(true);
+// //     ){
+// //         distSens = new Rev2mDistanceSensor(Port.kOnboard);
+// //         distSens.setAutomaticMode(true);
+// //         distSens.setEnabled(true);
+// // }
+
+// // public void setState(boolean SetOn){
+// //     distSens.setEnabled(SetOn);
+// // }
+
+
 // }
 
-// public void setState(boolean SetOn){
-//     distSens.setEnabled(SetOn);
-// }
+// // /*----------------------------------------------------------------------------*/
+// // /* Copyright (c) 2017-2018 FIRST. All Rights Reserved.                        */
+// // /* Open Source Software - may be modified and shared by FRC teams. The code   */
+// // /* must be accompanied by the FIRST BSD license file in the root directory of */
+// // /* the project.                                                               */
+// // /*----------------------------------------------------------------------------*/
 
+// // package frc.robot;
 
-}
+// // import org.wpilib.IterativeRobot;
+// // import org.wpilib.smartdashboard.SendableChooser;
+// // import org.wpilib.telemetry.Telemetry;
+// import org.wpilib.tunable.Tunable;
+// import org.wpilib.tunable.Selectable;
 
-// /*----------------------------------------------------------------------------*/
-// /* Copyright (c) 2017-2018 FIRST. All Rights Reserved.                        */
-// /* Open Source Software - may be modified and shared by FRC teams. The code   */
-// /* must be accompanied by the FIRST BSD license file in the root directory of */
-// /* the project.                                                               */
-// /*----------------------------------------------------------------------------*/
+// // import com.revrobotics.*;
+// // import com.revrobotics.Rev2mDistanceSensor.Port;
+// // import com.revrobotics.Rev2mDistanceSensor.RangeProfile;
 
-// package frc.robot;
+// // public class Robot extends IterativeRobot {
+// //   private static final String profileDefault = "Default";
+// //   private static final String highSpeed = "High Speed";
+// //   private static final String highAccuracy = "High Accuracy";
+// //   private static final String longRange = "Long Range";
+// //   private String m_profileSelected;
+// //   private final SendableChooser<String> m_chooser = new SendableChooser<>();
 
-// import edu.wpi.first.wpilibj.IterativeRobot;
-// import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
-// import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+// //   private Rev2mDistanceSensor distSens;
 
-// import com.revrobotics.*;
-// import com.revrobotics.Rev2mDistanceSensor.Port;
-// import com.revrobotics.Rev2mDistanceSensor.RangeProfile;
+// //   @Override
+// //   public void robotInit() {
+// //     m_chooser.setDefaultOption("Default", profileDefault);
+// //     m_chooser.addOption("High Speed", highSpeed);
+// //     m_chooser.addOption("High Accuracy", highAccuracy);
+// //     m_chooser.addOption("Long Range", longRange);
+// //     SmartDashboard.putData("Profile", m_chooser);
 
-// public class Robot extends IterativeRobot {
-//   private static final String profileDefault = "Default";
-//   private static final String highSpeed = "High Speed";
-//   private static final String highAccuracy = "High Accuracy";
-//   private static final String longRange = "Long Range";
-//   private String m_profileSelected;
-//   private final SendableChooser<String> m_chooser = new SendableChooser<>();
+// //     distSens = new Rev2mDistanceSensor(Port.kOnboard);
+// //   }
 
-//   private Rev2mDistanceSensor distSens;
+// //   @Override
+// //   public void disabledStart() {
+// //     distSens.setEnabled(false);
+// //   }
 
-//   @Override
-//   public void robotInit() {
-//     m_chooser.setDefaultOption("Default", profileDefault);
-//     m_chooser.addOption("High Speed", highSpeed);
-//     m_chooser.addOption("High Accuracy", highAccuracy);
-//     m_chooser.addOption("Long Range", longRange);
-//     SmartDashboard.putData("Profile", m_chooser);
+// //   @Override
+// //   public void teleopStart() {
+// //     distSens.setAutomaticMode(true);
+// //     distSens.setEnabled(true);
+// //   }
 
-//     distSens = new Rev2mDistanceSensor(Port.kOnboard);
-//   }
+// //   @Override
+// //   public void robotPeriodic() {
+// //     m_profileSelected = m_chooser.getSelected();
 
-//   @Override
-//   public void disabledInit() {
-//     distSens.setEnabled(false);
-//   }
+// //     /**
+// //      * The sensor range profile can be set when the sensor is disabled or in automatic mode.
+// //      * 
+// //      * If in automatic mode, the current measurement must finish before the background thread
+// //      * can change the profile.
+// //      * 
+// //      * Each profile is a tradeoff between accuracy, speed and range. Refer to the VL53L0X
+// //      * datasheet for specific tolerances of each mode.
+// //      */
+// //     switch (m_profileSelected) {
+// //       case highSpeed:
+// //         distSens.setRangeProfile(RangeProfile.kHighSpeed);
+// //         break;
+// //       case highAccuracy:
+// //         distSens.setRangeProfile(RangeProfile.kHighAccuracy);
+// //         break;
+// //       case longRange:
+// //         distSens.setRangeProfile(RangeProfile.kLongRange);
+// //         break;
+// //       default:
+// //         distSens.setRangeProfile(RangeProfile.kDefault);
+// //         break;
+// //     }
 
-//   @Override
-//   public void teleopInit() {
-//     distSens.setAutomaticMode(true);
-//     distSens.setEnabled(true);
-//   }
+// //     boolean isValid = distSens.isRangeValid();
+// //     Telemetry.log("Valid", isValid);
+// //     if(isValid) {
+// //       Telemetry.log("Range", distSens.getRange());
+// //       Telemetry.log("Timestamp", distSens.getTimestamp());
+// //     }
+// //   }
 
-//   @Override
-//   public void robotPeriodic() {
-//     m_profileSelected = m_chooser.getSelected();
+// //   @Override
+// //   public void autonomousStart() {}
 
-//     /**
-//      * The sensor range profile can be set when the sensor is disabled or in automatic mode.
-//      * 
-//      * If in automatic mode, the current measurement must finish before the background thread
-//      * can change the profile.
-//      * 
-//      * Each profile is a tradeoff between accuracy, speed and range. Refer to the VL53L0X
-//      * datasheet for specific tolerances of each mode.
-//      */
-//     switch (m_profileSelected) {
-//       case highSpeed:
-//         distSens.setRangeProfile(RangeProfile.kHighSpeed);
-//         break;
-//       case highAccuracy:
-//         distSens.setRangeProfile(RangeProfile.kHighAccuracy);
-//         break;
-//       case longRange:
-//         distSens.setRangeProfile(RangeProfile.kLongRange);
-//         break;
-//       default:
-//         distSens.setRangeProfile(RangeProfile.kDefault);
-//         break;
-//     }
+// //   @Override
+// //   public void autonomousPeriodic() {}
 
-//     boolean isValid = distSens.isRangeValid();
-//     SmartDashboard.putBoolean("Valid", isValid);
-//     if(isValid) {
-//       SmartDashboard.putNumber("Range", distSens.getRange());
-//       SmartDashboard.putNumber("Timestamp", distSens.getTimestamp());
-//     }
-//   }
+// //   @Override
+// //   public void teleopPeriodic() {}
 
-//   @Override
-//   public void autonomousInit() {}
-
-//   @Override
-//   public void autonomousPeriodic() {}
-
-//   @Override
-//   public void teleopPeriodic() {}
-
-//   @Override
-//   public void testPeriodic() {}
-// }
+// //   @Override
+// //   public void utilityPeriodic() {}
+// // }
