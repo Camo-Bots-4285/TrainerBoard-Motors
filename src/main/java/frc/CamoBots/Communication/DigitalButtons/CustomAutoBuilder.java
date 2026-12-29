@@ -1,10 +1,9 @@
 package frc.CamoBots.Communication.DigitalButtons;
 
 import org.littletonrobotics.junction.Logger;
-import edu.wpi.first.networktables.NetworkTable;
-import edu.wpi.first.networktables.NetworkTableEntry;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.networktables.NetworkTable;
+import org.wpilib.networktables.NetworkTableEntry;
+import org.wpilib.telemetry.Telemetry;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,7 +23,7 @@ import java.util.List;
  * @author CD
  * @since 2025 FRC Off Season
  */
-public class CustomAutoBuilder extends SubsystemBase {
+public class CustomAutoBuilder {
     private final NetworkTableEntry[] buttons;     // User-selectable buttons
     private final String[] buttonNames;            // Names of selectable buttons
     private final List<Integer> activeButtonIndices = new ArrayList<>(); // Confirmed button sequence
@@ -69,6 +68,7 @@ public class CustomAutoBuilder extends SubsystemBase {
         backButton.setBoolean(false);
         confirmButton.setBoolean(false);
         finishedButton.setBoolean(false);
+        
     }
 
     /**
@@ -131,7 +131,7 @@ public class CustomAutoBuilder extends SubsystemBase {
 
         // Log the path sequence for debug
         Logger.recordOutput("CustomAuto/PathSequence", buildPathSequence(getSelectedButtonNames()).toString());
-        SmartDashboard.putString("CustomAuto/PathSequence", buildPathSequence(getSelectedButtonNames()).toString());
+        Telemetry.log("CustomAuto/PathSequence", buildPathSequence(getSelectedButtonNames()).toString());
     }
 
     /**

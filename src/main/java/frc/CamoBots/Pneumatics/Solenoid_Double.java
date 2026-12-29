@@ -1,8 +1,8 @@
 package frc.CamoBots.Pneumatics;
 
-import edu.wpi.first.wpilibj.PneumaticsModuleType;
-import edu.wpi.first.wpilibj.DoubleSolenoid;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.hardware.pneumatic.PneumaticsModuleType;
+import org.wpilib.hardware.bus.CANPort;
+import org.wpilib.hardware.pneumatic.DoubleSolenoid;
 
 /**
  * Solenoid_Double
@@ -23,7 +23,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
  * @author CD
  * @since 2025 FRC Off Season
  */
-public class Solenoid_Double extends SubsystemBase {
+public class Solenoid_Double {
 
   // Internal DoubleSolenoid object that controls the pneumatic output
   private final DoubleSolenoid m_doubleSolenoid;
@@ -35,10 +35,10 @@ public class Solenoid_Double extends SubsystemBase {
    * @param pneumatic_Channel_On  Channel used to extend the solenoid
    * @param pneumatic_Channel_Off Channel used to retract the solenoid
    */
-  public Solenoid_Double(int pneumatic_Hub, int pneumatic_Channel_On, int pneumatic_Channel_Off) {
+  public Solenoid_Double(CANPort pneumatic_Hub, int pneumatic_Channel_On, int pneumatic_Channel_Off) {
     m_doubleSolenoid = new DoubleSolenoid(
       pneumatic_Hub,
-      PneumaticsModuleType.REVPH,
+      PneumaticsModuleType.REV_PH,
       pneumatic_Channel_On,
       pneumatic_Channel_Off
     );
@@ -51,9 +51,9 @@ public class Solenoid_Double extends SubsystemBase {
    */
   public void setSoleniodPosition(boolean extended) {
     if (extended) {
-      m_doubleSolenoid.set(DoubleSolenoid.Value.kForward);
+      m_doubleSolenoid.set(DoubleSolenoid.Value.FORWARD);
     } else {
-      m_doubleSolenoid.set(DoubleSolenoid.Value.kReverse);
+      m_doubleSolenoid.set(DoubleSolenoid.Value.REVERSE);
     }
   }
 

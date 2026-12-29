@@ -1,6 +1,6 @@
 package frc.lib.io.motor;
 
-import static edu.wpi.first.units.Units.*;
+import static org.wpilib.units.Units.*;
 
 import java.util.EnumMap;
 import java.util.function.Consumer;
@@ -18,19 +18,26 @@ import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.SparkFlex;
 import com.revrobotics.spark.config.SparkBaseConfig;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
+
+import frc.lib.io.motor.MotorIO;
+import frc.lib.io.motor.MotorIO.ControlType;
+import frc.lib.io.motor.MotorIO.MotorIOInputs;
+import frc.lib.io.motor.MotorIO.PIDSlot;
+import frc.lib.util.Device;
+import frc.lib.util.PID;
+
 import com.revrobotics.spark.config.SparkFlexConfig;
 import com.revrobotics.spark.config.SparkMaxConfig;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.AngularAcceleration;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.units.measure.Voltage;
-import edu.wpi.first.wpilibj.Alert;
-import edu.wpi.first.wpilibj.Alert.AlertType;
-import frc.lib.util.Device;
-import frc.lib.util.PID;
+import org.wpilib.hardware.bus.CANPort;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.AngularAcceleration;
+import org.wpilib.units.measure.AngularVelocity;
+import org.wpilib.units.measure.Current;
+import org.wpilib.units.measure.Voltage;
+import org.wpilib.util.Alert;
+import org.wpilib.util.Alert.Level;
 
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
@@ -111,7 +118,7 @@ public class MotorIORev implements MotorIO {
                                 + ": runCurrent(current, dutyCycle) ignores the duty cycle limit on"
                                 + " REV motors. The current was applied, but top speed is not"
                                 + " capped.",
-                        AlertType.kWarning);
+                        Level.MEDIUM);
 
         softLimitOverrideUnsupportedAlert =
                 new Alert(
@@ -119,18 +126,18 @@ public class MotorIORev implements MotorIO {
                                 + ": runDutyCycle(dutyCycle, ignoringSoftLimits) cannot bypass soft"
                                 + " limits on REV motors. The configured soft limits are still"
                                 + " being enforced.",
-                        AlertType.kWarning);
+                        Level.MEDIUM);
 
-        // Initialize motor based on whether it's flex or not
+        // Initialize motor based on whether it's Flex or Max
         if (config instanceof SparkFlexConfig) {
             isFlex = true;
-            motor = new SparkFlex(CAN.id(), MotorType.kBrushless);
+            motor = new SparkFlex(CANPort.valueOf(CAN.bus().toString()), CAN.id(), MotorType.kBrushless);
         } else {
             isFlex = false;
-            motor = new SparkMax(CAN.id(), MotorType.kBrushless);
+            motor = new SparkMax(CANPort.valueOf(CAN.bus().toString()), CAN.id(), MotorType.kBrushless);
         }
 
-        //Applies config to the motor
+        // Applies config to the motor
         tryUntilOk(
             motor,
             5,
@@ -141,32 +148,40 @@ public class MotorIORev implements MotorIO {
             )
         );
 
-        //Define controller and encoder
+        // Define controller and encoder
         controller = motor.getClosedLoopController();
         encoder = motor.getEncoder();
 
         followers = new SparkBase[followerData.length];
 
-        //For loop that iterates for each follower mototr
-         for (int i = 0; i < followerData.length; i++) {
+        // Initialize follower motors
+        for (int i = 0; i < followerData.length; i++) {
             SparkBase motor_follower;
             SparkBaseConfig config_follower;
-    
-            // Initialize motor and new config based on whether it's flex or not
+
+            // Initialize follower based on motor type
             if (isFlex) {
-                motor_follower = new SparkFlex(followerData[i].id.id(), MotorType.kBrushless);
+                motor_follower = new SparkFlex(
+                    CANPort.CAN_S0,
+                    followerData[i].id.id(),
+                    MotorType.kBrushless
+                );
                 config_follower = new SparkFlexConfig();
             } else {
-                motor_follower = new SparkMax(followerData[i].id.id(), MotorType.kBrushless);
+                motor_follower = new SparkMax(
+                    CANPort.CAN_S0,
+                    followerData[i].id.id(),
+                    MotorType.kBrushless
+                );
                 config_follower = new SparkMaxConfig();
-            }   
-    
-            //Defines the config to follow main motor
+            }
+
+            // Configure follower
             config_follower
-            .apply(config)
-            .follow(CAN.id(), followerData[i].opposesMain);
-    
-            //Applies config to follower motor
+                .apply(config)
+                .follow(CAN.id(), followerData[i].opposesMain);
+
+            // Apply follower configuration
             tryUntilOk(
                 motor_follower,
                 5,
@@ -270,98 +285,89 @@ public class MotorIORev implements MotorIO {
      * @param inputs Motor input structure to populate.
      */
     @Override
-    public void updateInputs(MotorInputs inputs)
-    {
-      
-        inputs.connected = false; // default each loop
+public void updateInputs(MotorIOInputs inputs) {
 
-        //Updated connection to true if connected
-        ifOk(motor, motor::getBusVoltage, (voltage) -> {
-            inputs.connected =
-                motor.getLastError() == com.revrobotics.REVLibError.kOk
-                && voltage > 0.0;
-        });
+    var busVoltage = motor.getBusVoltage();
+    var appliedOutput = motor.getAppliedOutput();
+    var position = encoder.getPosition();
+    var velocity = encoder.getVelocity();
+    var outputCurrent = motor.getOutputCurrent();
+    var temperature = motor.getMotorTemperature();
 
-        ifOk(motor, encoder::getPosition,
-            (value) -> inputs.position = Rotation.of(value));
+    inputs.connected = busVoltage.isValid() && busVoltage.get() > 0.0;
 
-        ifOk(motor, encoder::getVelocity,
-            (value) -> inputs.velocity = RotationsPerSecond.of(value));
+    if (position.isValid())
+        inputs.position = Rotation.of(position.get());
 
-        ifOk(motor,
-            new DoubleSupplier[] { motor::getAppliedOutput, motor::getBusVoltage },
-            (values) -> inputs.appliedVoltage =
-                Volts.of(values[0] * values[1]));
+    if (velocity.isValid())
+        inputs.velocity = RotationsPerSecond.of(velocity.get() / 60.0);
 
-        ifOk(motor, motor::getOutputCurrent,
-            (value) -> inputs.supplyCurrent = Amps.of(value));
+    if (appliedOutput.isValid() && busVoltage.isValid())
+        inputs.appliedVoltage = Volts.of(appliedOutput.get() * busVoltage.get());
 
-        // REVLib exposes no torque-producing current signal. Log NaN rather than null: null is
-        // silently dropped when writing logs and throws when reading them back during replay.
-        inputs.torqueCurrent = Amps.of(UNSUPPORTED_SIGNAL);
+    if (outputCurrent.isValid())
+        inputs.supplyCurrent = Amps.of(outputCurrent.get());
 
-        ifOk(motor, motor::getMotorTemperature,
-            (value) -> inputs.temperature = Celsius.of(value));
+    // REVLib exposes no torque-producing current signal
+    inputs.torqueCurrent = Amps.of(Double.NaN);
 
+    if (temperature.isValid())
+        inputs.temperature = Celsius.of(temperature.get());
 
-        boolean isRunningPositionControl = isRunningPositionControl();
-        boolean isRunningMaxMotion = isRunningMaxMotionControl();
-        boolean isRunningVelocityControl = isRunningVelocityControl();
+    boolean isRunningPositionControl = isRunningPositionControl();
+    boolean isRunningMaxMotion = isRunningMaxMotionControl();
+    boolean isRunningVelocityControl = isRunningVelocityControl();
 
-        // Default everything to zero
-        inputs.goalPosition = Rotations.zero();
-        inputs.goalVelocity = RotationsPerSecond.zero();
-        inputs.positionError = Rotations.zero();
-        inputs.velocityError = RotationsPerSecond.zero();
-        inputs.activeTrajectoryPosition = Rotations.zero();
-        inputs.activeTrajectoryVelocity = RotationsPerSecond.zero();
+    inputs.goalPosition = Rotations.zero();
+    inputs.goalVelocity = RotationsPerSecond.zero();
+    inputs.positionError = Rotations.zero();
+    inputs.velocityError = RotationsPerSecond.zero();
+    inputs.activeTrajectoryPosition = Rotations.zero();
+    inputs.activeTrajectoryVelocity = RotationsPerSecond.zero();
 
-        if (isRunningPositionControl) {
-        ifOk(
-            motor,
-            () -> motor.getClosedLoopController().getSetpoint(),
-            value -> inputs.goalPosition = Rotations.of(value));
+    var controller = motor.getClosedLoopController();
+
+    if (isRunningPositionControl) {
+        var setpoint = controller.getSetpoint();
+
+        if (setpoint.isValid())
+            inputs.goalPosition = Rotations.of(setpoint.get());
 
         if (isRunningMaxMotion) {
-            ifOk(
-                motor,
-                () -> motor.getClosedLoopController().getMAXMotionSetpointPosition(),
-                value -> inputs.activeTrajectoryPosition = Rotations.of(value));
+            var trajectoryPosition = controller.getMAXMotionSetpointPosition();
+            var trajectoryVelocity = controller.getMAXMotionSetpointVelocity();
 
-            ifOk(
-                motor,
-                () -> motor.getClosedLoopController().getMAXMotionSetpointVelocity(),
-                value -> inputs.activeTrajectoryVelocity =
-                    RotationsPerSecond.of(value));
+            if (trajectoryPosition.isValid())
+                inputs.activeTrajectoryPosition = Rotations.of(trajectoryPosition.get());
+
+            if (trajectoryVelocity.isValid())
+                inputs.activeTrajectoryVelocity =
+                    RotationsPerSecond.of(trajectoryVelocity.get() / 60.0);
         }
 
-        inputs.positionError =
-            inputs.goalPosition.minus(inputs.position);
-        }
-        else if (isRunningVelocityControl) {
-            ifOk(
-                motor,
-                () -> motor.getClosedLoopController().getSetpoint(),
-                value -> inputs.goalVelocity =
-                    RotationsPerSecond.of(value));
-
-            if (isRunningMaxMotion) {
-                ifOk(
-                    motor,
-                    () -> motor.getClosedLoopController().getMAXMotionSetpointVelocity(),
-                    value -> inputs.activeTrajectoryVelocity =
-                        RotationsPerSecond.of(value));
-            }
-
-            inputs.velocityError =
-                inputs.goalVelocity.minus(inputs.velocity);
-        }
-
-        if (inputs.connected) {
-            inputs.controlType = getCurrentControlType();
-        }
-        
+        inputs.positionError = inputs.goalPosition.minus(inputs.position);
     }
+    else if (isRunningVelocityControl) {
+        var setpoint = controller.getSetpoint();
+
+        if (setpoint.isValid())
+            inputs.goalVelocity =
+                RotationsPerSecond.of(setpoint.get() / 60.0);
+
+        if (isRunningMaxMotion) {
+            var trajectoryVelocity = controller.getMAXMotionSetpointVelocity();
+
+            if (trajectoryVelocity.isValid())
+                inputs.activeTrajectoryVelocity =
+                    RotationsPerSecond.of(trajectoryVelocity.get() / 60.0);
+        }
+
+        inputs.velocityError = inputs.goalVelocity.minus(inputs.velocity);
+    }
+
+    if (inputs.connected)
+        inputs.controlType = getCurrentControlType();
+}
 
     @Override
     public void runCoast()
@@ -451,7 +457,7 @@ public class MotorIORev implements MotorIO {
     {
         softLimitOverrideUnsupportedAlert.set(ignoringSoftLimits);
 
-        motor.set(MathUtil.clamp(dutyCycle, -1.0, 1.0));
+        motor.setThrottle(Math.clamp(dutyCycle, -1.0, 1.0));
     }
 
     @Override
@@ -474,7 +480,7 @@ public class MotorIORev implements MotorIO {
 
     @Override
     public void runUnprofiledPosition(Angle position, PIDSlot slot) {
-        controller.setReference(position.in(Rotation), unprofiledPositionControl,
+        controller.setSetpoint(position.in(Rotation), unprofiledPositionControl,
             getClosedLoopSlot(slot));
     }
 
@@ -606,11 +612,6 @@ public class MotorIORev implements MotorIO {
                 PersistMode.kNoPersistParameters
             )
         );
-    }
-
-    @Override
-    public  int getNumberOfMotors() {
-        return followers.length + 1;
     }
 
     @Override

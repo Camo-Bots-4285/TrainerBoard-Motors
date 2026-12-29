@@ -1,8 +1,8 @@
 package frc.CamoBots.Pneumatics;
 
-import edu.wpi.first.wpilibj.PneumaticsModuleType;
-import edu.wpi.first.wpilibj.Solenoid;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.hardware.bus.CANPort;
+import org.wpilib.hardware.pneumatic.PneumaticsModuleType;
+import org.wpilib.hardware.pneumatic.Solenoid;
 
 /**
  * Solenoid_Single
@@ -24,7 +24,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
  * @author YourName
  * @since 2025 FRC Season
  */
-public class Solenoid_Single extends SubsystemBase {
+public class Solenoid_Single {
 
   // Internal solenoid object tied to one pneumatic output
   private final Solenoid m_singleSolenoid;
@@ -35,10 +35,10 @@ public class Solenoid_Single extends SubsystemBase {
    * @param pneumatic_Hub     CAN ID of the Pneumatics Hub
    * @param pneumatic_Channel Pneumatic channel used for this solenoid
    */
-  public Solenoid_Single(int pneumatic_Hub, int pneumatic_Channel) {
+  public Solenoid_Single(CANPort pneumatic_Hub, int pneumatic_Channel) {
     m_singleSolenoid = new Solenoid(
       pneumatic_Hub,
-      PneumaticsModuleType.REVPH,
+      PneumaticsModuleType.REV_PH,
       pneumatic_Channel
     );
   }

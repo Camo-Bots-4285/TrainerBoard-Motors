@@ -1,7 +1,7 @@
 package frc.CamoBots.Communication.NetworkTable_Publishers;
 
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.networktables.IntegerArrayPublisher;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.networktables.IntegerArrayPublisher;
 
 /**
  * IntArrayPublisher

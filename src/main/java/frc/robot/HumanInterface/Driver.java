@@ -1,9 +1,8 @@
 package frc.robot.HumanInterface;
 
-
-import edu.wpi.first.wpilibj.Joystick;
-import edu.wpi.first.wpilibj2.command.InstantCommand;
-import edu.wpi.first.wpilibj2.command.button.JoystickButton;
+import org.wpilib.driverstation.Joystick;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.button.JoystickButton;
 import frc.robot.HumanInterface.StateMachine.StateManager;
 import frc.robot.HumanInterface.StateMachine.State_Double;
 import frc.robot.HumanInterface.StateMachine.State_Single;
@@ -102,13 +101,17 @@ public class Driver {
         stateManager.setState(doubleState);
 
         // Switch to State_Double on button 5 press
-        btn_5.onTrue(new InstantCommand(() -> {
-            stateManager.setState(doubleState);
-        }));
+        btn_5.onTrue(
+            Command.noRequirements(c -> {
+                stateManager.setState(doubleState);
+            }).named("Set Double State")
+        );
 
         // Switch to State_Single on button 6 press
-        btn_6.onTrue(new InstantCommand(() -> {
-            stateManager.setState(singleState);
-        }));
+        btn_6.onTrue(
+            Command.noRequirements(c -> {
+                stateManager.setState(singleState);
+            }).named("Set Single State")
+        );
     }
 }

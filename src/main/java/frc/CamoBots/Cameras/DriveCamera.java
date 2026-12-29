@@ -1,51 +1,41 @@
 package frc.CamoBots.Cameras;
 
-import edu.wpi.first.cameraserver.CameraServer;
-import edu.wpi.first.cscore.UsbCamera;
+import org.wpilib.vision.stream.CameraServer;
+import org.wpilib.vision.camera.UsbCamera;
 
 /**
  * DriveCamera
- * 
- * Handles initialization of a USB camera for driver viewing or vision assistance.
- * Currently supports one camera stream but is designed to be extendable for 
- * multiple camera switching or dynamic stream selection in the future.
- * 
- * Example use case:
- * - One front-facing camera for intake alignment.
- * - One rear-facing camera for game piece placement.
- * - Logic can switch between them depending on robot state.
- * 
+ *
+ * Handles initialization of a USB camera for driver viewing
+ * or vision assistance.
+ *
  * @author CD
- * @since 2025 FRC Off Season
+ * @since 2027 FRC
  */
 public class DriveCamera {
 
-  // Reference to the USB camera
-  private UsbCamera m_Camera;
+    private final UsbCamera m_Camera;
 
-  /**
-   * Creates a DriveCamera instance and starts automatic camera capture.
-   * 
-   * @param cameraID   The USB port ID of the camera.
-   * @param frameRate  The desired frames per second (e.g., 15 or 30).
-   * @param widthPixels  The width resolution in pixels (e.g., 320, 640).
-   * @param heightPixels The height resolution in pixels (e.g., 240, 480).
-   */
-  public DriveCamera(int cameraID, int frameRate, int widthPixels, int heightPixels) {
-    // Start automatic capture on the specified USB camera ID
-    m_Camera = CameraServer.startAutomaticCapture(cameraID);
+    /**
+     * Initializes a USB camera and starts automatic capture.
+     *
+     * @param cameraID USB camera device ID.
+     * @param frameRate Desired FPS.
+     * @param widthPixels Image width.
+     * @param heightPixels Image height.
+     */
+    public DriveCamera(int cameraID, int frameRate, int widthPixels, int heightPixels) {
 
-    // Apply frame rate and resolution settings
-    m_Camera.setFPS(frameRate);
-    m_Camera.setResolution(widthPixels, heightPixels);
-  }
+        m_Camera = CameraServer.startAutomaticCapture(cameraID);
 
-  /**
-   * Returns the initialized USB camera.
-   * 
-   * @return UsbCamera instance being streamed.
-   */
-  public UsbCamera getCamera() {
-    return m_Camera;
-  }
+        m_Camera.setFPS(frameRate);
+        m_Camera.setResolution(widthPixels, heightPixels);
+    }
+
+    /**
+     * Returns the initialized USB camera.
+     */
+    public UsbCamera getCamera() {
+        return m_Camera;
+    }
 }

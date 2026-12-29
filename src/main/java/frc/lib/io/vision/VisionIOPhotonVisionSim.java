@@ -1,34 +1,31 @@
-// /*
-//  * Copyright (C) 2026 Windham Windup
-//  *
-//  * This program is free software: you can redistribute it and/or modify it under the terms of the
-//  * GNU General Public License as published by the Free Software Foundation, either version 3 of the
-//  * License, or any later version.
-//  *
-//  * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
-//  * even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
-//  * General Public License for more details.
-//  *
-//  * You should have received a copy of the GNU General Public License along with this program. If
-//  * not, see <https://www.gnu.org/licenses/>.
-//  */
+/*
+ * Copyright (C) 2026 Windham Windup
+ *
+ * This program is free software: you can redistribute it and/or modify it under the terms of the
+ * GNU General Public License as published by the Free Software Foundation, either version 3 of the
+ * License, or any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
+ * even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+ * General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along with this program. If
+ * not, see <https://www.gnu.org/licenses/>.
+ */
 
-// package frc.lib.io.vision;
+package frc.lib.io.vision;
 
-// import static edu.wpi.first.units.Units.Radians;
+// import static org.wpilib.units.Units.Radians;
 
-// import edu.wpi.first.apriltag.AprilTagFieldLayout;
-// import edu.wpi.first.math.geometry.Pose2d;
-// import edu.wpi.first.math.geometry.Rotation2d;
-// import edu.wpi.first.units.Units;
-
-// import frc.lib.devices.AprilTagCamera.CameraProperties;
-
+// import frc.lib.sensors.AprilTagCamera.CameraProperties;
+// import java.util.function.Supplier;
 // import org.photonvision.simulation.PhotonCameraSim;
 // import org.photonvision.simulation.SimCameraProperties;
 // import org.photonvision.simulation.VisionSystemSim;
-
-// import java.util.function.Supplier;
+// import org.wpilib.fields.Field;
+// import org.wpilib.math.geometry.Pose2d;
+// import org.wpilib.math.geometry.Rotation2d;
+// import org.wpilib.units.Units;
 
 // /**
 //  * Simulated implementation of {@link VisionIOPhotonVision} using the PhotonVision simulation
@@ -48,7 +45,7 @@
 //             CameraProperties cameraProperties,
 //             VisionSystemSim system,
 //             Supplier<Pose2d> poseSupplier,
-//             AprilTagFieldLayout fieldLayout) {
+//             Field fieldLayout) {
 //         super(cameraProperties);
 //         this.poseSupplier = poseSupplier;
 //         this.system = system;
@@ -69,8 +66,7 @@
 
 //         simCameraProperties.setFPS(cameraProperties.fps());
 //         simCameraProperties.setAvgLatencyMs(cameraProperties.latency().in(Units.Milliseconds));
-//         simCameraProperties.setLatencyStdDevMs(
-//                 cameraProperties.latencyStdDev().in(Units.Milliseconds));
+//         simCameraProperties.setLatencyStdDevMs(cameraProperties.latencyStdDev().in(Units.Milliseconds));
 
 //         cameraSim = new PhotonCameraSim(super.photonCamera, simCameraProperties, fieldLayout);
 //         this.system.addCamera(cameraSim, cameraProperties.robotToCamera());
