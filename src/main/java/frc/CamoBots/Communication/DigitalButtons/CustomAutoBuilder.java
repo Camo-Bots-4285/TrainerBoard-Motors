@@ -1,10 +1,12 @@
 package frc.CamoBots.Communication.DigitalButtons;
 
 import org.littletonrobotics.junction.Logger;
-import edu.wpi.first.networktables.NetworkTable;
-import edu.wpi.first.networktables.NetworkTableEntry;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.networktables.NetworkTable;
+import org.wpilib.networktables.NetworkTableEntry;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.tunable.Tunable;
+import org.wpilib.tunable.Selectable;
+import org.wpilib.command2.SubsystemBase;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -131,7 +133,7 @@ public class CustomAutoBuilder extends SubsystemBase {
 
         // Log the path sequence for debug
         Logger.recordOutput("CustomAuto/PathSequence", buildPathSequence(getSelectedButtonNames()).toString());
-        SmartDashboard.putString("CustomAuto/PathSequence", buildPathSequence(getSelectedButtonNames()).toString());
+        Telemetry.log("CustomAuto/PathSequence", buildPathSequence(getSelectedButtonNames()).toString());
     }
 
     /**

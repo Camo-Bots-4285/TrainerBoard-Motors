@@ -1,480 +1,486 @@
-package frc.lib.io.motor;
+// package frc.lib.io.motor;
 
-import static edu.wpi.first.units.Units.*;
+// import static org.wpilib.units.Units.*;
 
-import java.util.Optional;
+// import java.util.Optional;
 
-import com.revrobotics.spark.config.SparkBaseConfig;
-import com.thethriftybot.devices.ThriftyNova;
+// import com.revrobotics.spark.config.SparkBaseConfig;
+// import com.thethriftybot.devices.ThriftyNova;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.math.filter.SlewRateLimiter;
-import edu.wpi.first.math.system.plant.DCMotor;
-import edu.wpi.first.math.trajectory.TrapezoidProfile;
-import edu.wpi.first.units.measure.*;
-import edu.wpi.first.wpilibj.Timer;
-import frc.lib.io.motor.MotorIORev.RevFollower;
-import frc.lib.io.motor.MotorIOThriftyNova.ThriftyNovaFollower;
-import frc.lib.util.Device;
-import frc.lib.util.PID;
+// import frc.lib.io.motor.MotorIORev.RevFollower;
+// import frc.lib.io.motor.MotorIOThriftyNova.ThriftyNovaFollower;
+// import frc.lib.io.motor.MotorIO;
+// import frc.lib.io.motor.MotorIOSim;
+// import frc.lib.io.motor.MotorIO.ControlType;
+// import frc.lib.io.motor.MotorIO.MotorInputs;
+// import frc.lib.io.motor.MotorIO.PIDSlot;
+// import frc.lib.util.Device;
+// import frc.lib.util.PID;
 
-/**
- * Generic simulation implementation of a motor controller.
- *
- * <p>
- * This class simulates the behavior of the motor controller only.
- * The mechanism physics are handled externally by WPILib simulations such as:
- * SingleJointedArmSim, ElevatorSim, etc.
- */
-public class  MotorIOThriftyNovaSim implements MotorIOSim {
-    //Variables
-    //region 
-    // Current simulated sensor values
-    private Angle position = Rotation.zero();
+// import org.wpilib.math.util.MathUtil;
+// import org.wpilib.math.controller.PIDController;
+// import org.wpilib.math.filter.SlewRateLimiter;
+// import org.wpilib.math.system.DCMotor;
+// import org.wpilib.math.trajectory.TrapezoidProfile;
+// import org.wpilib.units.measure.*;
+// import org.wpilib.system.Timer;
 
-    private AngularVelocity velocity = RotationsPerSecond.zero();
+// /**
+//  * Generic simulation implementation of a motor controller.
+//  *
+//  * <p>
+//  * This class simulates the behavior of the motor controller only.
+//  * The mechanism physics are handled externally by WPILib simulations such as:
+//  * SingleJointedArmSim, ElevatorSim, etc.
+//  */
+// public class  MotorIOThriftyNovaSim implements MotorIOSim {
+//     //Variables
+//     //region 
+//     // Current simulated sensor values
+//     private Angle position = Rotation.zero();
 
-    private AngularAcceleration acceleration = RotationsPerSecondPerSecond.zero();
+//     private AngularVelocity velocity = RotationsPerSecond.zero();
 
-    // Controller output
-    private Voltage appliedVoltage = Volts.zero();
+//     private AngularAcceleration acceleration = RotationsPerSecondPerSecond.zero();
 
-    // Control state
-    private ControlType controlMode = ControlType.DUTYCYCLE;
+//     // Controller output
+//     private Voltage appliedVoltage = Volts.zero();
 
-    private ControlType idleMode = ControlType.COAST;
+//     // Control state
+//     private ControlType controlMode = ControlType.DUTYCYCLE;
 
-    // PID controllers
-    private PIDController positionPID;
-    private double positionkf;
+//     private ControlType idleMode = ControlType.COAST;
 
-    private PIDController velocityPID;
-    private double velocitykf;
+//     // PID controllers
+//     private PIDController positionPID;
+//     private double positionkf;
 
-    // Position profiling
+//     private PIDController velocityPID;
+//     private double velocitykf;
 
-    private Angle goalPosition = Rotation.of(Double.NaN);
+//     // Position profiling
 
-    private TrapezoidProfile.State profileState = new TrapezoidProfile.State(0, 0);
+//     private Angle goalPosition = Rotation.of(Double.NaN);
 
-    private TrapezoidProfile.Constraints constraints;
+//     private TrapezoidProfile.State profileState = new TrapezoidProfile.State(0, 0);
 
-    private double lastGoal = Double.NaN;
+//     private TrapezoidProfile.Constraints constraints;
 
-    private double lastTime = Timer.getFPGATimestamp();
+//     private double lastGoal = Double.NaN;
 
-    // Velocity profiling
+//     private double lastTime = Timer.getMonotonicTimestamp();
 
-    private AngularVelocity goalVelocity = RotationsPerSecond.of(Double.NaN);
+//     // Velocity profiling
 
-    private SlewRateLimiter velocityLimiter;
+//     private AngularVelocity goalVelocity = RotationsPerSecond.of(Double.NaN);
 
-    private double maxVelocity = Double.POSITIVE_INFINITY;
-//endregion
+//     private SlewRateLimiter velocityLimiter;
 
-    /**
-     * Creates a generic motor controller simulation.
-     *
-     * @param maxVelocity     Optional maximum velocity limit
-     * @param maxAcceleration Optional maximum acceleration limit
-     */
-    public MotorIOThriftyNovaSim(
-            ThriftyNova.ThriftyNovaConfig config,
-            double RotorToSensorRatio,
-            double SensorToMechanismRatio,
-            DCMotor gearBox,
-            Optional<AngularVelocity> maxVelocity,
-            Optional<AngularAcceleration> maxAcceleration,
-            ThriftyNovaFollower... followerData) {
+//     private double maxVelocity = Double.POSITIVE_INFINITY;
+// //endregion
+
+//     /**
+//      * Creates a generic motor controller simulation.
+//      *
+//      * @param maxVelocity     Optional maximum velocity limit
+//      * @param maxAcceleration Optional maximum acceleration limit
+//      */
+//     public MotorIOThriftyNovaSim(
+//             ThriftyNova.ThriftyNovaConfig config,
+//             double RotorToSensorRatio,
+//             double SensorToMechanismRatio,
+//             DCMotor gearBox,
+//             Optional<AngularVelocity> maxVelocity,
+//             Optional<AngularAcceleration> maxAcceleration,
+//             ThriftyNovaFollower... followerData) {
 
                 
-        positionPID = config.pid0.pid;
-        positionkf = config.pid0.f;
-        velocityPID = config.pid1.pid;
-        velocitykf = config.pid1.f;
+//         positionPID = config.pid0.pid;
+//         positionkf = config.pid0.f;
+//         velocityPID = config.pid1.pid;
+//         velocitykf = config.pid1.f;
 
 
-        maxVelocity.ifPresent(
-                value -> this.maxVelocity = value.in(RotationsPerSecond));
+//         maxVelocity.ifPresent(
+//                 value -> this.maxVelocity = value.in(RotationsPerSecond));
 
-        double maxAccel = maxAcceleration
-                .map(
-                        value -> value.in(
-                                RotationsPerSecondPerSecond))
-                .orElse(
-                        Double.POSITIVE_INFINITY);
+//         double maxAccel = maxAcceleration
+//                 .map(
+//                         value -> value.in(
+//                                 RotationsPerSecondPerSecond))
+//                 .orElse(
+//                         Double.POSITIVE_INFINITY);
 
-        constraints = new TrapezoidProfile.Constraints(
-                maxVelocity
-                        .map(v -> v.in(RotationsPerSecond))
-                        .orElse(Double.POSITIVE_INFINITY),
+//         constraints = new TrapezoidProfile.Constraints(
+//                 maxVelocity
+//                         .map(v -> v.in(RotationsPerSecond))
+//                         .orElse(Double.POSITIVE_INFINITY),
 
-                maxAccel);
+//                 maxAccel);
 
-        if (Double.isFinite(maxAccel)) {
+//         if (Double.isFinite(maxAccel)) {
 
-            velocityLimiter = new SlewRateLimiter(maxAccel);
+//             velocityLimiter = new SlewRateLimiter(maxAccel);
 
-        }
+//         }
 
-    }
+//     }
 
-    @Override
-    public void updateInputs(MotorInputs inputs) {
+//     @Override
+//     public void updateInputs(MotorInputs inputs) {
 
-        inputs.connected = true;
+//         inputs.connected = true;
 
-        inputs.position = position;
+//         inputs.position = position;
 
-        inputs.velocity = velocity;
+//         inputs.velocity = velocity;
 
-        inputs.appliedVoltage = appliedVoltage;
+//         inputs.appliedVoltage = appliedVoltage;
 
-        /*
-         * Generic simulation does not know current draw.
-         * A mechanism simulation can override this if desired.
-         */
-        inputs.supplyCurrent = null;
+//         /*
+//          * Generic simulation does not know current draw.
+//          * A mechanism simulation can override this if desired.
+//          */
+//         inputs.supplyCurrent = null;
 
-        inputs.torqueCurrent = null;
+//         inputs.torqueCurrent = null;
 
-        inputs.temperature = null;
+//         inputs.temperature = null;
 
-        inputs.goalPosition = goalPosition;
+//         inputs.goalPosition = goalPosition;
 
-        inputs.goalVelocity = goalVelocity;
+//         inputs.goalVelocity = goalVelocity;
 
-        inputs.positionError = goalPosition.minus(position);
+//         inputs.positionError = goalPosition.minus(position);
 
-        inputs.velocityError = goalVelocity.minus(velocity);
+//         inputs.velocityError = goalVelocity.minus(velocity);
 
-        inputs.activeTrajectoryPosition = Rotations.of(
-                profileState.position);
+//         inputs.activeTrajectoryPosition = Rotations.of(
+//                 profileState.position);
 
-        inputs.activeTrajectoryVelocity = RotationsPerSecond.of(
-                profileState.velocity);
+//         inputs.activeTrajectoryVelocity = RotationsPerSecond.of(
+//                 profileState.velocity);
 
-        inputs.controlType = controlMode;
+//         inputs.controlType = controlMode;
 
-        // Same behavior as hardware IO
-        controlMode = idleMode;
+//         // Same behavior as hardware IO
+//         controlMode = idleMode;
 
-    }
+//     }
 
-    // -------------------------------------------------------
-    // Sensor simulation input
-    //region
+//     // -------------------------------------------------------
+//     // Sensor simulation input
+//     //region
 
-    @Override
-    public void setPosition(Angle position) {
-        this.position = position;
-    }
+//     @Override
+//     public void setPosition(Angle position) {
+//         this.position = position;
+//     }
 
-    @Override
-    public void setRotorVelocity(
-            AngularVelocity velocity) {
-        this.velocity = velocity;
-    }
+//     @Override
+//     public void setRotorVelocity(
+//             AngularVelocity velocity) {
+//         this.velocity = velocity;
+//     }
 
-    @Override
-    public void setRotorAcceleration(
-            AngularAcceleration acceleration) {
-        this.acceleration = acceleration;
-    }
+//     @Override
+//     public void setRotorAcceleration(
+//             AngularAcceleration acceleration) {
+//         this.acceleration = acceleration;
+//     }
 
-    @Override
-    public double getRotorToSensorRatio() {
-        return 1.0;
-    }
-//endregion
+//     @Override
+//     public double getRotorToSensorRatio() {
+//         return 1.0;
+//     }
+// //endregion
     
-    //--------------------------------------------------------
-    // Contorl Types
-    //region
+//     //--------------------------------------------------------
+//     // Contorl Types
+//     //region
 
-    @Override
-    public void runVoltage(
-            Voltage voltage) {
+//     @Override
+//     public void runVoltage(
+//             Voltage voltage) {
 
-        controlMode = ControlType.VOLTAGE;
+//         controlMode = ControlType.VOLTAGE;
 
-        appliedVoltage = voltage;
+//         appliedVoltage = voltage;
 
-    }
+//     }
 
-    @Override
-    public void runCurrent(Current current) {
-        // Not supported
-    }
+//     @Override
+//     public void runCurrent(Current current) {
+//         // Not supported
+//     }
 
-    @Override
-    public void runCurrent(
-            Current current,
-            double dutyCycle) {
-        // Not supported
-    }
+//     @Override
+//     public void runCurrent(
+//             Current current,
+//             double dutyCycle) {
+//         // Not supported
+//     }
 
-    @Override
-    public void runDutyCycle(
-            double dutyCycle,
-            boolean ignoringSoftLimits) {
+//     @Override
+//     public void runDutyCycle(
+//             double dutyCycle,
+//             boolean ignoringSoftLimits) {
 
-        controlMode = ControlType.DUTYCYCLE;
+//         controlMode = ControlType.DUTYCYCLE;
 
-        appliedVoltage = Volts.of(
-                dutyCycle * 12.0);
+//         appliedVoltage = Volts.of(
+//                 dutyCycle * 12.0);
 
-    }
-
-
-    @Override
-    public void runPosition(
-            Angle position,
-            PIDSlot slot) {
-
-        controlMode = ControlType.POSITION;
-
-        goalPosition = position;
-
-        TrapezoidProfile profile = new TrapezoidProfile(
-                constraints);
-
-        double now = Timer.getFPGATimestamp();
-
-        double dt = now - lastTime;
-
-        lastTime = now;
-
-        profileState = profile.calculate(
-                dt,
-                profileState,
-                new TrapezoidProfile.State(
-                        position.in(Rotations),
-                        0));
-
-        double output = positionPID.calculate(
-                this.position.in(Rotations),
-                profileState.position);
-
-        appliedVoltage = Volts.of(
-                MathUtil.clamp(
-                        output,
-                        -12,
-                        12));
-
-    }
-
-    @Override
-    public void runPosition(
-            Angle position,
-            PIDSlot slot,
-            AngularVelocity cruiseVelocity,
-            AngularAcceleration acceleration) {
-
-        controlMode = ControlType.POSITION;
-
-        goalPosition = position;
-
-        double goal = position.in(Rotations);
-
-        // Reset profile when the command changes
-        if (goal != lastGoal) {
-
-            profileState = new TrapezoidProfile.State(
-                    this.position.in(Rotations),
-                    this.velocity.in(RotationsPerSecond));
-
-            lastGoal = goal;
-
-        }
-
-        TrapezoidProfile profile = new TrapezoidProfile(
-                new TrapezoidProfile.Constraints(
-                        cruiseVelocity.in(
-                                RotationsPerSecond),
-
-                        acceleration.in(
-                                RotationsPerSecondPerSecond)));
-
-        double now = Timer.getFPGATimestamp();
-
-        double dt = now - lastTime;
-
-        lastTime = now;
-
-        profileState = profile.calculate(
-                dt,
-                profileState,
-                new TrapezoidProfile.State(
-                        goal,
-                        0));
-
-        double output = positionPID.calculate(
-                this.position.in(Rotations),
-                profileState.position);
-
-        appliedVoltage = Volts.of(
-                MathUtil.clamp(
-                        output,
-                        -12,
-                        12));
-
-    }
-
-    @Override
-    public void runUnprofiledPosition(
-            Angle position,
-            PIDSlot slot) {
-
-        controlMode = ControlType.POSITION;
-
-        goalPosition = position;
-
-        double output = positionPID.calculate(
-                this.position.in(Rotations),
-                position.in(Rotations));
-
-        appliedVoltage = Volts.of(
-                MathUtil.clamp(
-                        output,
-                        -12,
-                        12));
-
-    }
+//     }
 
 
-    @Override
-    public void runVelocity(
-            AngularVelocity velocity,
-            PIDSlot slot) {
+//     @Override
+//     public void runPosition(
+//             Angle position,
+//             PIDSlot slot) {
 
-        controlMode = ControlType.VELOCITY;
+//         controlMode = ControlType.POSITION;
 
-        goalVelocity = velocity;
+//         goalPosition = position;
 
-        double output = velocityPID.calculate(
-                this.velocity.in(
-                        RotationsPerSecond),
+//         TrapezoidProfile profile = new TrapezoidProfile(
+//                 constraints);
 
-                velocity.in(
-                        RotationsPerSecond));
+//         double now = Timer.getMonotonicTimestamp();
 
-        appliedVoltage = Volts.of(
-                MathUtil.clamp(
-                        output,
-                        -12,
-                        12));
+//         double dt = now - lastTime;
 
-    }
+//         lastTime = now;
 
-    @Override
-    public void runVelocity(
-            AngularVelocity velocity,
-            AngularAcceleration acceleration,
-            PIDSlot slot) {
+//         profileState = profile.calculate(
+//                 dt,
+//                 profileState,
+//                 new TrapezoidProfile.State(
+//                         position.in(Rotations),
+//                         0));
 
-        controlMode = ControlType.VELOCITY;
+//         double output = positionPID.calculate(
+//                 this.position.in(Rotations),
+//                 profileState.position);
 
-        double target = MathUtil.clamp(
-                velocity.in(
-                        RotationsPerSecond),
+//         appliedVoltage = Volts.of(
+//                 Math.clamp(
+//                         output,
+//                         -12,
+//                         12));
 
-                -maxVelocity,
-                maxVelocity);
+//     }
 
-        if (velocityLimiter != null) {
-            target = velocityLimiter.calculate(
-                    target);
-        }
+//     @Override
+//     public void runPosition(
+//             Angle position,
+//             PIDSlot slot,
+//             AngularVelocity cruiseVelocity,
+//             AngularAcceleration acceleration) {
 
-        goalVelocity = RotationsPerSecond.of(target);
+//         controlMode = ControlType.POSITION;
 
-        double output = velocityPID.calculate(
-                this.velocity.in(
-                        RotationsPerSecond),
+//         goalPosition = position;
 
-                target);
+//         double goal = position.in(Rotations);
 
-        appliedVoltage = Volts.of(
-                MathUtil.clamp(
-                        output,
-                        -12,
-                        12));
+//         // Reset profile when the command changes
+//         if (goal != lastGoal) {
 
-    }
-//endregion
+//             profileState = new TrapezoidProfile.State(
+//                     this.position.in(Rotations),
+//                     this.velocity.in(RotationsPerSecond));
+
+//             lastGoal = goal;
+
+//         }
+
+//         TrapezoidProfile profile = new TrapezoidProfile(
+//                 new TrapezoidProfile.Constraints(
+//                         cruiseVelocity.in(
+//                                 RotationsPerSecond),
+
+//                         acceleration.in(
+//                                 RotationsPerSecondPerSecond)));
+
+//         double now = Timer.getMonotonicTimestamp();
+
+//         double dt = now - lastTime;
+
+//         lastTime = now;
+
+//         profileState = profile.calculate(
+//                 dt,
+//                 profileState,
+//                 new TrapezoidProfile.State(
+//                         goal,
+//                         0));
+
+//         double output = positionPID.calculate(
+//                 this.position.in(Rotations),
+//                 profileState.position);
+
+//         appliedVoltage = Volts.of(
+//                 Math.clamp(
+//                         output,
+//                         -12,
+//                         12));
+
+//     }
+
+//     @Override
+//     public void runUnprofiledPosition(
+//             Angle position,
+//             PIDSlot slot) {
+
+//         controlMode = ControlType.POSITION;
+
+//         goalPosition = position;
+
+//         double output = positionPID.calculate(
+//                 this.position.in(Rotations),
+//                 position.in(Rotations));
+
+//         appliedVoltage = Volts.of(
+//                 Math.clamp(
+//                         output,
+//                         -12,
+//                         12));
+
+//     }
+
+
+//     @Override
+//     public void runVelocity(
+//             AngularVelocity velocity,
+//             PIDSlot slot) {
+
+//         controlMode = ControlType.VELOCITY;
+
+//         goalVelocity = velocity;
+
+//         double output = velocityPID.calculate(
+//                 this.velocity.in(
+//                         RotationsPerSecond),
+
+//                 velocity.in(
+//                         RotationsPerSecond));
+
+//         appliedVoltage = Volts.of(
+//                 Math.clamp(
+//                         output,
+//                         -12,
+//                         12));
+
+//     }
+
+//     @Override
+//     public void runVelocity(
+//             AngularVelocity velocity,
+//             AngularAcceleration acceleration,
+//             PIDSlot slot) {
+
+//         controlMode = ControlType.VELOCITY;
+
+//         double target = Math.clamp(
+//                 velocity.in(
+//                         RotationsPerSecond),
+
+//                 -maxVelocity,
+//                 maxVelocity);
+
+//         if (velocityLimiter != null) {
+//             target = velocityLimiter.calculate(
+//                     target);
+//         }
+
+//         goalVelocity = RotationsPerSecond.of(target);
+
+//         double output = velocityPID.calculate(
+//                 this.velocity.in(
+//                         RotationsPerSecond),
+
+//                 target);
+
+//         appliedVoltage = Volts.of(
+//                 Math.clamp(
+//                         output,
+//                         -12,
+//                         12));
+
+//     }
+// //endregion
     
-    // -------------------------------------------------------
-    // Configuration
-    //region
+//     // -------------------------------------------------------
+//     // Configuration
+//     //region
 
-    @Override
-    public void setPID(
-            PIDSlot slot,
-            PID pid) {
+//     @Override
+//     public void setPID(
+//             PIDSlot slot,
+//             PID pid) {
 
-        positionPID.setPID(
-                pid.P(),
-                pid.I(),
-                pid.D());
+//         positionPID.setPID(
+//                 pid.P(),
+//                 pid.I(),
+//                 pid.D());
 
-        velocityPID.setPID(
-                pid.P(),
-                pid.I(),
-                pid.D());
+//         velocityPID.setPID(
+//                 pid.P(),
+//                 pid.I(),
+//                 pid.D());
 
-    }
+//     }
 
-    @Override
-    public void setEncoderPosition(
-            Angle position) {
+//     @Override
+//     public void setEncoderPosition(
+//             Angle position) {
 
-        this.position = position;
+//         this.position = position;
 
-    }
+//     }
 
-    @Override
-    public void setSupplyCurrentLimit(
-            Current current) {
+//     @Override
+//     public void setSupplyCurrentLimit(
+//             Current current) {
 
-        // Not modeled in generic sim
+//         // Not modeled in generic sim
 
-    }
+//     }
 
-    //endregion
+//     //endregion
 
-    // -------------------------------------------------------
-    // Idle modes
-    //region
+//     // -------------------------------------------------------
+//     // Idle modes
+//     //region
 
-    @Override
-    public void runCoast() {
+//     @Override
+//     public void runCoast() {
 
-        idleMode = ControlType.COAST;
+//         idleMode = ControlType.COAST;
 
-        appliedVoltage = Volts.zero();
+//         appliedVoltage = Volts.zero();
 
-    }
+//     }
 
-    @Override
-    public void runBrake() {
+//     @Override
+//     public void runBrake() {
 
-        idleMode = ControlType.BRAKE;
+//         idleMode = ControlType.BRAKE;
 
-        appliedVoltage = Volts.zero();
+//         appliedVoltage = Volts.zero();
 
-    }
-    //region
+//     }
+//     //region
 
-    @Override
-    public int getNumberOfMotors() {
-        return 1;
-    }
+//     @Override
+//     public int getNumberOfMotors() {
+//         return 1;
+//     }
 
-    @Override
-    public void close() {
-        // Nothing to close
-    }
+//     @Override
+//     public void close() {
+//         // Nothing to close
+//     }
 
-}
+// }
