@@ -1,6 +1,6 @@
 package frc.CamoBots.Rev_Hardware.Sencors;
 
-import org.wpilib.command2.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class REV_Encoder_Rio_Absolute extends SubsystemBase {
     

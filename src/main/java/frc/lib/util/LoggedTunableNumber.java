@@ -16,12 +16,14 @@
 package frc.lib.util;
 
 import frc.robot.Constants;
+
+import org.littletonrobotics.junction.networktables.LoggedNetworkNumber;
+
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.DoubleSupplier;
-import org.littletonrobotics.junction.networktables.LoggedNetworkNumber;
 
 /**
  * Class for a tunable number. Gets value from dashboard in tuning mode, returns default if not or
@@ -66,7 +68,7 @@ public class LoggedTunableNumber implements DoubleSupplier {
         if (!hasDefault) {
             hasDefault = true;
             this.defaultValue = defaultValue;
-            if (Constants.TUNING_MODE) {
+            if (Constants.tuningMode) {
                 dashboardNumber = new LoggedNetworkNumber(key, defaultValue);
             }
         }
@@ -81,7 +83,7 @@ public class LoggedTunableNumber implements DoubleSupplier {
         if (!hasDefault) {
             return 0.0;
         } else {
-            return Constants.TUNING_MODE ? dashboardNumber.get() : defaultValue;
+            return Constants.tuningMode ? dashboardNumber.get() : defaultValue;
         }
     }
 
@@ -113,11 +115,11 @@ public class LoggedTunableNumber implements DoubleSupplier {
      *     numbers in order inputted in method
      * @param tunableNumbers All tunable numbers to check
      */
-    public static void ifChanged(int id, Consumer<double[]> action, LoggedTunableNumber... tunableNumbers) {
+    public static void ifChanged(
+            int id, Consumer<double[]> action, LoggedTunableNumber... tunableNumbers) {
         if (Arrays.stream(tunableNumbers).anyMatch(tunableNumber -> tunableNumber.hasChanged(id))) {
-            action.accept(Arrays.stream(tunableNumbers)
-                    .mapToDouble(LoggedTunableNumber::get)
-                    .toArray());
+            action.accept(
+                    Arrays.stream(tunableNumbers).mapToDouble(LoggedTunableNumber::get).toArray());
         }
     }
 

@@ -1,26 +1,29 @@
 package frc.robot.subsystems;
 
-import static org.wpilib.units.Units.*;
+import static edu.wpi.first.units.Units.*;
 
 import org.littletonrobotics.junction.Logger;
 
-import org.wpilib.math.geometry.Pose3d;
-import org.wpilib.math.geometry.Rotation3d;
-import org.wpilib.units.measure.Angle;
-import org.wpilib.command2.Command;
-import org.wpilib.command2.SubsystemBase;
+import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation3d;
+import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 import frc.lib.io.motor.MotorIO.PIDSlot;
-import frc.lib.actuators.flywheel.FlywheelActuator;
+import frc.lib.mechanisms.flywheel.FlywheelMechanism;
+import frc.lib.util.LoggerHelper;
 import frc.robot.Constants.IntakeConstants;
+import frc.robot.Constants.DoubleMotorConstants.Setpoint;
 import frc.robot.Constants.IntakeConstants.IntakeOptions;
 
 public class Intake extends SubsystemBase{
 
-    private final FlywheelActuator<?> Wheels;
-    private final FlywheelActuator<?> Pivot;
+    private final FlywheelMechanism<?> Wheels;
+    private final FlywheelMechanism<?> Pivot;
 
-    public Intake(FlywheelActuator<?> Wheels,FlywheelActuator<?> Pivot)
+    public Intake(FlywheelMechanism<?> Wheels,FlywheelMechanism<?> Pivot)
     {
         this.Wheels = Wheels;
         this.Pivot = Pivot;
@@ -29,6 +32,7 @@ public class Intake extends SubsystemBase{
 @Override
     public void periodic()
     {
+        LoggerHelper.recordCurrentCommand(IntakeConstants.NAME, this);
         Wheels.periodic();
         Pivot.periodic();
 

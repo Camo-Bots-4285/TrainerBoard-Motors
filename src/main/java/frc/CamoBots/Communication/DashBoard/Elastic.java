@@ -1,44 +1,31 @@
-// Copyright (c) 2023-2026 Gold87 and other Elastic contributors
+// Current verison: 2025.2.2
+// Copy/Paste from https://github.com/Gold872/elastic-dashboard/blob/main/elasticlib/Elastic.java
+
+// Copyright (c) 2023-2025 Gold87 and other Elastic contributors
 // This software can be modified and/or shared under the terms
 // defined by the Elastic license:
-// https://github.com/Gold872/elastic_dashboard/blob/main/LICENSE
+// https://github.com/Gold872/elastic-dashboard/blob/main/LICENSE
 
 package frc.CamoBots.Communication.DashBoard;
 
-import io.avaje.json.JsonException;
-import io.avaje.jsonb.Json;
-import io.avaje.jsonb.JsonType;
-import io.avaje.jsonb.Jsonb;
-import org.wpilib.networktables.NetworkTableInstance;
-import org.wpilib.networktables.PubSubOption;
-import org.wpilib.networktables.StringPublisher;
-import org.wpilib.networktables.StringTopic;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import edu.wpi.first.networktables.NetworkTableInstance;
+import edu.wpi.first.networktables.PubSubOption;
+import edu.wpi.first.networktables.StringPublisher;
+import edu.wpi.first.networktables.StringTopic;
 
 public final class Elastic {
   private static final StringTopic notificationTopic =
       NetworkTableInstance.getDefault().getStringTopic("/Elastic/RobotNotifications");
   private static final StringPublisher notificationPublisher =
-      notificationTopic.publish(PubSubOption.SEND_ALL, PubSubOption.KEEP_DUPLICATES);
+      notificationTopic.publish(PubSubOption.sendAll(true), PubSubOption.keepDuplicates(true));
   private static final StringTopic selectedTabTopic =
       NetworkTableInstance.getDefault().getStringTopic("/Elastic/SelectedTab");
   private static final StringPublisher selectedTabPublisher =
-      selectedTabTopic.publish(PubSubOption.KEEP_DUPLICATES);
-  private static final Jsonb jsonb = Jsonb.builder().build();
-  private static final JsonType<Notification> notificationJsonType =
-      jsonb.type(Notification.class);
-
-  /**
-   * Represents the possible levels of notifications for the Elastic dashboard. These levels are
-   * used to indicate the severity or type of notification.
-   */
-  public enum NotificationLevel {
-    /** Informational Message */
-    INFO,
-    /** Warning message */
-    WARNING,
-    /** Error message */
-    ERROR
-  }
+      selectedTabTopic.publish(PubSubOption.keepDuplicates(true));
+  private static final ObjectMapper objectMapper = new ObjectMapper();
 
   /**
    * Sends an notification to the Elastic dashboard. The notification is serialized as a JSON string
@@ -48,8 +35,8 @@ public final class Elastic {
    */
   public static void sendNotification(Notification notification) {
     try {
-      notificationPublisher.set(notificationJsonType.toJson(notification));
-    } catch (JsonException e) {
+      notificationPublisher.set(objectMapper.writeValueAsString(notification));
+    } catch (JsonProcessingException e) {
       e.printStackTrace();
     }
   }
@@ -82,24 +69,23 @@ public final class Elastic {
    * properties such as level, title, description, display time, and dimensions to control how the
    * notification is displayed on the dashboard.
    */
-  @Json
   public static class Notification {
-    @Json.Property("level")
+    @JsonProperty("level")
     private NotificationLevel level;
 
-    @Json.Property("title")
+    @JsonProperty("title")
     private String title;
 
-    @Json.Property("description")
+    @JsonProperty("description")
     private String description;
 
-    @Json.Property("displayTime")
+    @JsonProperty("displayTime")
     private int displayTimeMillis;
 
-    @Json.Property("width")
+    @JsonProperty("width")
     private double width;
 
-    @Json.Property("height")
+    @JsonProperty("height")
     private double height;
 
     /**
@@ -389,6 +375,19 @@ public final class Elastic {
     public Notification withNoAutoDismiss() {
       setDisplayTimeMillis(0);
       return this;
+    }
+
+    /**
+     * Represents the possible levels of notifications for the Elastic dashboard. These levels are
+     * used to indicate the severity or type of notification.
+     */
+    public enum NotificationLevel {
+      /** Informational Message */
+      INFO,
+      /** Warning message */
+      WARNING,
+      /** Error message */
+      ERROR
     }
   }
 }

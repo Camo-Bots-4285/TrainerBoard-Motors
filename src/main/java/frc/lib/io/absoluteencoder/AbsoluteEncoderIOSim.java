@@ -15,7 +15,7 @@
 
 package frc.lib.io.absoluteencoder;
 
-import org.wpilib.units.measure.Angle;
+import edu.wpi.first.units.measure.Angle;
 
 /**
  * Simulation extension of AbsoluteEncoderIO for testing and simulation.
@@ -25,11 +25,10 @@ import org.wpilib.units.measure.Angle;
  * hardware.
  */
 public interface AbsoluteEncoderIOSim extends AbsoluteEncoderIO {
-
     /**
-     * Setter for the mechanism angle from which the encoder reading is simulated.
+     * Sets the simulated encoder angle.
      *
-     * @param angle The mechanism-space angle to simulate an encoder reading for
+     * @param angle The angle to simulate
      */
-    public default void setMechanismAngle(Angle angle) {}
+    public default void setAngle(Angle angle) {}
 }

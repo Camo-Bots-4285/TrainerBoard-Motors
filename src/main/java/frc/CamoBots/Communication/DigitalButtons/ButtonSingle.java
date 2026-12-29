@@ -1,8 +1,8 @@
 package frc.CamoBots.Communication.DigitalButtons;
 
-import org.wpilib.networktables.NetworkTable;
-import org.wpilib.networktables.NetworkTableEntry;
-import org.wpilib.command2.button.Trigger;
+import edu.wpi.first.networktables.NetworkTable;
+import edu.wpi.first.networktables.NetworkTableEntry;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 /**
  * ButtonSingle

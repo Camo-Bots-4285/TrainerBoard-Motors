@@ -1,28 +1,30 @@
 package frc.robot.subsystems;
 
-import static org.wpilib.units.Units.*;
+import static edu.wpi.first.units.Units.*;
 
 import org.littletonrobotics.junction.Logger;
 
-import org.wpilib.math.geometry.Pose3d;
-import org.wpilib.math.geometry.Rotation3d;
-import org.wpilib.units.measure.AngularVelocity;
-import org.wpilib.system.Timer;
-import org.wpilib.command2.Command;
-import org.wpilib.command2.FunctionalCommand;
-import org.wpilib.command2.SubsystemBase;
+import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation3d;
+import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.FunctionalCommand;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 import frc.lib.io.motor.MotorIO.PIDSlot;
-import frc.lib.actuators.flywheel.FlywheelActuator;
+import frc.lib.mechanisms.flywheel.FlywheelMechanism;
+import frc.lib.util.LoggerHelper;
+
 import frc.robot.Constants.DoubleMotorConstants;
 import frc.robot.Constants.DoubleMotorConstants.Setpoint;
 
 
 public class DoubleMotor extends SubsystemBase {
 
-    private final FlywheelActuator<?> io;
+    private final FlywheelMechanism<?> io;
 
-    public DoubleMotor(FlywheelActuator<?> io)
+    public DoubleMotor(FlywheelMechanism<?> io)
     {
         this.io = io;
     }
@@ -30,6 +32,7 @@ public class DoubleMotor extends SubsystemBase {
     @Override
     public void periodic()
     {
+        LoggerHelper.recordCurrentCommand(DoubleMotorConstants.NAME, this);
         io.periodic();
         Logger.recordOutput("3D_Feild/2_DoubleMotor", new Pose3d[] {new Pose3d(-0.127,0,0.1143, new Rotation3d(0, io.getPosition().in(Radian), 0))});
     }
@@ -71,12 +74,12 @@ public class DoubleMotor extends SubsystemBase {
         return new FunctionalCommand(
             // init: runs ONCE at command start
             () -> {
-                startTime = Timer.getMonotonicTimestamp();    // store starting offset
+                startTime = Timer.getFPGATimestamp();    // store starting offset
             },
     
             // execute: runs repeatedly
             () -> {
-                double t = Timer.getMonotonicTimestamp() - startTime; // <-- zeroed time
+                double t = Timer.getFPGATimestamp() - startTime; // <-- zeroed time
                 double center = (DoubleMotorConstants.MIN_ANGLE.in(Rotation) +
                                     DoubleMotorConstants.MAX_ANGLE.in(Rotation)) / 2;
                 double amp = (-DoubleMotorConstants.MIN_ANGLE.in(Rotation) +

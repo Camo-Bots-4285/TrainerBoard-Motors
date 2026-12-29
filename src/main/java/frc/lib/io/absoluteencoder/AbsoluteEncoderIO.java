@@ -15,8 +15,9 @@
 
 package frc.lib.io.absoluteencoder;
 
+import edu.wpi.first.units.measure.Angle;
+
 import org.littletonrobotics.junction.AutoLog;
-import org.wpilib.units.measure.Angle;
 
 /** Standardized interface for absolute encoders used in FRC. */
 public interface AbsoluteEncoderIO extends AutoCloseable {
@@ -26,11 +27,7 @@ public interface AbsoluteEncoderIO extends AutoCloseable {
         /** Whether the sensor is connected. */
         public boolean connected = false;
 
-        /**
-         * Measured angle in mechanism-space. {@code min <= r < max/encoderToMechanismRatio} with r
-         * = angle (in rotations), where min and max are set as the minimum and maximum angles of
-         * the configured CANcoder range. If 0 to 1, {@code 0 <= r < 1/encoderToMechanismRatio}.
-         */
+        /** Angle the encoder reads. 0 &lt;= r &lt; 1 where r = angle in rotations */
         public Angle angle = null;
     }
 
@@ -41,16 +38,6 @@ public interface AbsoluteEncoderIO extends AutoCloseable {
      * @param inputs The structure to populate with updated sensor values.
      */
     public default void updateInputs(AbsoluteEncoderInputs inputs) {}
-
-    /**
-     * Returns the ratio of measured encoder rotations to mechanism rotations. 1.0 means the encoder
-     * is mounted directly onto the output shaft of the mechanism.
-     *
-     * @return Returns the ratio of measured encoder rotations to mechanism rotations
-     */
-    public default double getEncoderToMechanismRatio() {
-        return 1.0;
-    }
 
     @Override
     public default void close() {}

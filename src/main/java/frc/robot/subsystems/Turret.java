@@ -1,31 +1,32 @@
 package frc.robot.subsystems;
 
-import static org.wpilib.units.Units.*;
+import static edu.wpi.first.units.Units.*;
 
 import java.util.function.Supplier;
 
 import org.littletonrobotics.junction.Logger;
 
-import org.wpilib.math.geometry.Pose3d;
-import org.wpilib.math.geometry.Rotation3d;
-import org.wpilib.units.measure.Angle;
-import org.wpilib.units.measure.Voltage;
-import org.wpilib.command2.Command;
-import org.wpilib.command2.SubsystemBase;
+import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation3d;
+import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 import frc.lib.io.motor.MotorIO.PIDSlot;
-import frc.lib.actuators.flywheel.FlywheelActuator;
+import frc.lib.mechanisms.flywheel.FlywheelMechanism;
 import frc.lib.util.LoggedTunableNumber;
+import frc.lib.util.LoggerHelper;
 import frc.robot.Constants.IntakeConstants;
 import frc.robot.Constants.DoubleMotorConstants.Setpoint;
 import frc.robot.Constants.IntakeConstants.IntakeOptions;
 
 public class Turret extends SubsystemBase{
 
-    private final FlywheelActuator<?> Yaw;
-    private final FlywheelActuator<?> Pitch;
+    private final FlywheelMechanism<?> Yaw;
+    private final FlywheelMechanism<?> Pitch;
 
-    public Turret(FlywheelActuator<?> Yaw, FlywheelActuator<?> Pitch)
+    public Turret(FlywheelMechanism<?> Yaw,FlywheelMechanism<?> Pitch)
     {
         this.Yaw = Yaw;
         this.Pitch = Pitch;
@@ -34,7 +35,7 @@ public class Turret extends SubsystemBase{
 @Override
     public void periodic()
     {
-
+        LoggerHelper.recordCurrentCommand(IntakeConstants.NAME, this);
         Yaw.periodic();
         Pitch.periodic();
 

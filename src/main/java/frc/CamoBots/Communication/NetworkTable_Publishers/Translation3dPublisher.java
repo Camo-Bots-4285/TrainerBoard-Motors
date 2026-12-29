@@ -1,8 +1,8 @@
 package frc.CamoBots.Communication.NetworkTable_Publishers;
 
-import org.wpilib.math.geometry.Translation3d;
-import org.wpilib.networktables.NetworkTableInstance;
-import org.wpilib.networktables.StructPublisher;
+import edu.wpi.first.math.geometry.Translation3d;
+import edu.wpi.first.networktables.NetworkTableInstance;
+import edu.wpi.first.networktables.StructPublisher;
 
 /**
  * Translation3dPublisher

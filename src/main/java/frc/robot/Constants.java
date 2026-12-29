@@ -1,43 +1,41 @@
 package frc.robot;
 
+import frc.lib.util.Device;
+import frc.lib.util.PID;
+import frc.lib.io.motor.MotorIO;
+import frc.lib.io.motor.MotorIO.PIDSlot;
+import frc.lib.io.motor.MotorIORev;
+import frc.lib.io.motor.MotorIORev.RevFollower;
+import frc.lib.io.motor.MotorIORevSim;
+import frc.lib.mechanisms.flywheel.FlywheelMechanism;
+import frc.lib.mechanisms.flywheel.FlywheelMechanismReal;
+import frc.lib.mechanisms.flywheel.FlywheelMechanismSim;
+import frc.lib.mechanisms.rotary.RotaryMechanism.RotaryAxis;
+import frc.lib.mechanisms.rotary.RotaryMechanism.RotaryMechCharacteristics;
+
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
-import static org.wpilib.units.Units.*;
-import org.wpilib.framework.RobotBase;
-import org.wpilib.math.geometry.Translation3d;
-import org.wpilib.math.system.DCMotor;
-import org.wpilib.units.measure.Angle;
-import org.wpilib.units.measure.AngularAcceleration;
-import org.wpilib.units.measure.AngularVelocity;
-import org.wpilib.units.measure.Distance;
-import org.wpilib.units.measure.Mass;
-import org.wpilib.units.measure.MomentOfInertia;
-import org.wpilib.units.measure.Velocity;
+import static edu.wpi.first.units.Units.*;
+import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.math.geometry.Translation3d;
+import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularAcceleration;
+import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.Distance;
+import edu.wpi.first.units.measure.Mass;
+import edu.wpi.first.units.measure.MomentOfInertia;
+import edu.wpi.first.units.measure.Velocity;
 
 import com.revrobotics.spark.ClosedLoopSlot;
 import com.revrobotics.spark.FeedbackSensor;
 import com.revrobotics.spark.config.SparkMaxConfig;
-// Impliment with new thrifty lib
-// import com.thethriftybot.devices.ThriftyNova;
-// import com.thethriftybot.devices.ThriftyNova.CurrentType;
-// import com.thethriftybot.devices.ThriftyNova.ThriftyNovaConfig;
+import com.thethriftybot.devices.ThriftyNova;
+import com.thethriftybot.devices.ThriftyNova.CurrentType;
+import com.thethriftybot.devices.ThriftyNova.ThriftyNovaConfig;
 import com.revrobotics.spark.config.MAXMotionConfig;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
-
-import frc.lib.io.motor.MotorIORev;
-import frc.lib.io.motor.MotorIORevSim;
-import frc.lib.io.motor.MotorIOSim;
-import frc.lib.io.motor.MotorIORev.RevFollower;
-import frc.lib.io.motor.MotorIO;
-import frc.lib.io.motor.MotorIO.PIDSlot;
-import frc.lib.actuators.flywheel.FlywheelActuator;
-import frc.lib.actuators.flywheel.FlywheelActuatorReal;
-import frc.lib.actuators.flywheel.FlywheelActuatorSim;
-import frc.lib.actuators.rotary.RotaryActuator.RotaryAxis;
-import frc.lib.actuators.rotary.RotaryActuator.RotaryMechCharacteristics;
-import frc.lib.util.Device;
-import frc.lib.util.PID;
 
 
 /**
@@ -121,12 +119,12 @@ public final class Constants {
     
         public static final AngularVelocity CRUISE_VELOCITY = RotationsPerSecond.of(1.5);
         public static final AngularAcceleration ACCELERATION = RotationsPerSecondPerSecond.of(0.5);
-        public static final Velocity<org.wpilib.units.AngularAccelerationUnit> JERK = ACCELERATION.per(Second);
+        public static final Velocity<edu.wpi.first.units.AngularAccelerationUnit> JERK = ACCELERATION.per(Second);
     
         private static final double ROTOR_TO_SENSOR = (1.0 / 1.0);
-        private static final double SENSOR_TO_Actuator = (100.0 / 1.0);
+        private static final double SENSOR_TO_MECHANISM = (100.0 / 1.0);
     
-        public static final Translation3d OFFSET = Translation3d.ZERO;
+        public static final Translation3d OFFSET = Translation3d.kZero;
     
         public static final Angle MIN_ANGLE = Rotations.of(0.0);
         public static final Angle MAX_ANGLE = Rotations.of(1);
@@ -163,12 +161,11 @@ public final class Constants {
             .primaryEncoderVelocityPeriodMs(20)
             .appliedOutputPeriodMs(20)
             .busVoltagePeriodMs(20)
-            .outputCurrentPeriodMs(20)
-            .setSetpointAlwaysOn(true);
+            .outputCurrentPeriodMs(20);
 
-            //config.encoder
-            // .positionConversionFactor(1/SENSOR_TO_Actuator)
-            // .velocityConversionFactor(1/SENSOR_TO_Actuator);
+            config.encoder
+            .positionConversionFactor(1/SENSOR_TO_MECHANISM)
+            .velocityConversionFactor(1/SENSOR_TO_MECHANISM);
             //Uncomment if using velocity control
             // .uvwMeasurementPeriod(10)
             // .uvwAverageDepth(2);
@@ -252,78 +249,78 @@ public final class Constants {
             return config;
         }
 
-// public static ThriftyNova.ThriftyNovaConfig getThriftyNovaConfig() {
-//     ThriftyNova.ThriftyNovaConfig config = new ThriftyNova.ThriftyNovaConfig();
+public static ThriftyNova.ThriftyNovaConfig getThriftyNovaConfig() {
+    ThriftyNova.ThriftyNovaConfig config = new ThriftyNova.ThriftyNovaConfig();
 
-//     // =========================
-//     // General Configuration
-//     // =========================
-//     config.motorType = ThriftyNova.MotorType.NEO;
-//     config.maxCurrent = 60.0;
-//     config.currentType = CurrentType.SUPPLY;
-//     config.voltageCompensation = 12.0;
-//     config.brakeMode = false;
-//     config.inverted = false;
+    // =========================
+    // General Configuration
+    // =========================
+    config.motorType = ThriftyNova.MotorType.NEO;
+    config.maxCurrent = 60.0;
+    config.currentType = CurrentType.SUPPLY;
+    config.voltageCompensation = 12.0;
+    config.brakeMode = false;
+    config.inverted = false;
 
-//     // =========================
-//     // Soft Limits
-//     // =========================
-//     config.forwardSoftLimit = MAX_ANGLE.in(Rotations);
-//     config.reverseSoftLimit = MIN_ANGLE.in(Rotations);
-//     config.enableSoftLimits = false;
+    // =========================
+    // Soft Limits
+    // =========================
+    config.forwardSoftLimit = MAX_ANGLE.in(Rotations);
+    config.reverseSoftLimit = MIN_ANGLE.in(Rotations);
+    config.enableSoftLimits = false;
 
-//     // =========================
-//     // PID Slot 0 (Position)
-//     // =========================
-//     config.pid0.p = SLOT0_PID.P();
-//     config.pid0.i = SLOT0_PID.I();
-//     config.pid0.d = SLOT0_PID.D();
-//     config.pid0.f = SLOT0_PID.V();
-//     config.pid0.iZone = 0.0;
-//     config.pid0.allowableError = TOLERANCE_POSITION.in(Rotations);
+    // =========================
+    // PID Slot 0 (Position)
+    // =========================
+    config.pid0.p = SLOT0_PID.P();
+    config.pid0.i = SLOT0_PID.I();
+    config.pid0.d = SLOT0_PID.D();
+    config.pid0.f = SLOT0_PID.V();
+    config.pid0.iZone = 0.0;
+    config.pid0.allowableError = TOLERANCE_POSITION.in(Rotations);
 
-//     // =========================
-//     // PID Slot 1 (Velocity)
-//     // =========================
-//     config.pid1.p = SLOT1_PID.P();
-//     config.pid1.i = SLOT1_PID.I();
-//     config.pid1.d = SLOT1_PID.D();
-//     config.pid1.f = SLOT1_PID.V();
-//     config.pid1.iZone = 0.0;
-//     config.pid1.allowableError = TOLERANCE_VELOCITY.in(RotationsPerSecond);
+    // =========================
+    // PID Slot 1 (Velocity)
+    // =========================
+    config.pid1.p = SLOT1_PID.P();
+    config.pid1.i = SLOT1_PID.I();
+    config.pid1.d = SLOT1_PID.D();
+    config.pid1.f = SLOT1_PID.V();
+    config.pid1.iZone = 0.0;
+    config.pid1.allowableError = TOLERANCE_VELOCITY.in(RotationsPerSecond);
 
-//     return config;
-// }
-
-
+    return config;
+}
 
 
-    public static FlywheelActuator<?> getSingleMotorIO()
+
+
+    public static FlywheelMechanism<?> getSingleMotorIO()
     {
-        FlywheelActuator<?> Actuator;
+        FlywheelMechanism<?> mechanism;
         switch (Constants.currentMode) {
             case REAL:
-                Actuator = 
-                    new FlywheelActuatorReal(NAME,
+                mechanism = 
+                    new FlywheelMechanismReal(NAME,
                         new MotorIORev(NAME, getREVConfig(), Ports.SingleMotor));
                 break;
             case SIM:
-                Actuator = 
-                    new FlywheelActuatorSim(
+                mechanism = 
+                    new FlywheelMechanismSim(
                         NAME,
-                        new MotorIORevSim(NAME, getREVConfig(),Ports.SingleMotor,ROTOR_TO_SENSOR,SENSOR_TO_Actuator,DCMOTOR),
-                        DCMOTOR, SENSOR_TO_Actuator,1,MOI, TOLERANCE_VELOCITY);
+                        new MotorIORevSim(NAME, getREVConfig(),Ports.SingleMotor,ROTOR_TO_SENSOR,SENSOR_TO_MECHANISM,DCMOTOR),
+                        DCMOTOR, MOI, TOLERANCE_VELOCITY);
                 break;
             case REPLAY:
-                Actuator = 
-                    new FlywheelActuator<>(NAME, new MotorIO(){}) {};
+                mechanism = 
+                    new FlywheelMechanism<>(NAME, new MotorIO(){}) {};
                 break;
             default:
                 throw new IllegalStateException("Unrecognized Robot Mode");
         }
-        Actuator.enableTunablePID(PIDSlot.SLOT_3, SLOT1_PID);
+        mechanism.enableTunablePID(PIDSlot.SLOT_3, SLOT1_PID);
 
-        return Actuator;
+        return mechanism;
     }
 
     // private static final LoggedTunableNumber RAISED_SETPOINT = new LoggedTunableNumber("RAISED", 1);
@@ -353,12 +350,12 @@ public final class Constants {
     
         public static final AngularVelocity CRUISE_VELOCITY = RotationsPerSecond.of(204);
         public static final AngularAcceleration ACCELERATION = RotationsPerSecondPerSecond.of(204);
-        public static final Velocity<org.wpilib.units.AngularAccelerationUnit> JERK = ACCELERATION.per(Second);
+        public static final Velocity<edu.wpi.first.units.AngularAccelerationUnit> JERK = ACCELERATION.per(Second);
     
         private static final double ROTOR_TO_SENSOR = (1.0 / 1.0);
-        private static final double SENSOR_TO_Actuator = (204.0 / 1.0);
+        private static final double SENSOR_TO_MECHANISM = (204.0 / 1.0);
     
-        public static final Translation3d OFFSET = Translation3d.ZERO;
+        public static final Translation3d OFFSET = Translation3d.kZero;
     
         public static final Angle MIN_ANGLE = Rotations.of(0.0);
         public static final Angle MAX_ANGLE = Rotations.of(10.0);
@@ -369,7 +366,7 @@ public final class Constants {
             new RotaryMechCharacteristics(WHEEL_RADIUS, MIN_ANGLE, MAX_ANGLE, STARTING_ANGLE, RotaryAxis.YAW);
     
         public static final Mass WHEEL_MASS = Kilograms.of(0.0625);
-        public static final DCMotor DCMOTOR = DCMotor.getNeo(2);
+        public static final DCMotor DCMOTOR = DCMotor.getNEO(2);
 
         public static final MomentOfInertia MOI = KilogramSquareMeters
             .of(17.5);
@@ -382,7 +379,7 @@ public final class Constants {
         public static final PID SLOT1_PID = new PID(1.2939E-10, 0.00000015, 0.0).withV(0.0000815); // Velocity
     
         /**
-         * Creates and returns the TalonFX motor controller configuration for the rotary Actuator.
+         * Creates and returns the TalonFX motor controller configuration for the rotary mechanism.
          * 
          * <p>
          * This configuration includes:
@@ -390,7 +387,7 @@ public final class Constants {
          * <li>Current limits to prevent motor damage and brownouts</li>
          * <li>Voltage limits for power output</li>
          * <li>Brake mode to hold position when not moving</li>
-         * <li>Software limit switches to prevent Actuator damage</li>
+         * <li>Software limit switches to prevent mechanism damage</li>
          * <li>Gear ratios for proper position/velocity feedback</li>
          * <li>Remote CANcoder feedback for absolute positioning</li>
          * <li>PID gains for control</li>
@@ -417,9 +414,9 @@ public final class Constants {
             .busVoltagePeriodMs(20)
             .outputCurrentPeriodMs(20);
 
-            // config.encoder
-            // .positionConversionFactor(1/SENSOR_TO_Actuator)
-            // .velocityConversionFactor(1/SENSOR_TO_Actuator);
+            config.encoder
+            .positionConversionFactor(1/SENSOR_TO_MECHANISM)
+            .velocityConversionFactor(1/SENSOR_TO_MECHANISM);
             //Uncomment if using velocity control
             // .uvwMeasurementPeriod(10)
             // .uvwAverageDepth(2);
@@ -502,32 +499,32 @@ public final class Constants {
     
             return config;
         }
-        public static FlywheelActuator<?> getDoubleMotorIO()
+        public static FlywheelMechanism<?> getDoubleMotorIO()
     {
-        FlywheelActuator<?> Actuator;
+        FlywheelMechanism<?> mechanism;
         switch (Constants.currentMode) {
             case REAL:
-                Actuator = 
-                    new FlywheelActuatorReal(NAME,
+                mechanism = 
+                    new FlywheelMechanismReal(NAME,
                         new MotorIORev(NAME, getREVConfig(), Ports.DoubleMotorMain, FOLLOWER_1));
                 break;
             case SIM:
-                Actuator = 
-                    new FlywheelActuatorSim(
+                mechanism = 
+                    new FlywheelMechanismSim(
                         NAME,
-                        new MotorIORevSim(NAME, getREVConfig(),Ports.SingleMotor,ROTOR_TO_SENSOR,SENSOR_TO_Actuator,DCMOTOR),
-                        DCMOTOR, SENSOR_TO_Actuator,1,MOI, TOLERANCE_VELOCITY);
+                        new MotorIORevSim(NAME, getREVConfig(),Ports.DoubleMotorMain,ROTOR_TO_SENSOR,SENSOR_TO_MECHANISM,DCMOTOR, FOLLOWER_1),
+                        DCMOTOR, MOI, TOLERANCE_VELOCITY);
                 break;
             case REPLAY:
-                Actuator = 
-                    new FlywheelActuator<>(NAME, new MotorIO(){}) {};
+                mechanism = 
+                    new FlywheelMechanism<>(NAME, new MotorIO(){}) {};
                 break;
             default:
                 throw new IllegalStateException("Unrecognized Robot Mode");
         }
-        Actuator.enableTunablePID(PIDSlot.SLOT_0, SLOT0_PID);
+        mechanism.enableTunablePID(PIDSlot.SLOT_0, SLOT0_PID);
 
-        return Actuator;
+        return mechanism;
     }
 
 

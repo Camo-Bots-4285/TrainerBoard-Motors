@@ -1,7 +1,7 @@
 package frc.CamoBots.Communication.NetworkTable_Publishers;
 
-import org.wpilib.networktables.BooleanPublisher;
-import org.wpilib.networktables.NetworkTableInstance;
+import edu.wpi.first.networktables.BooleanPublisher;
+import edu.wpi.first.networktables.NetworkTableInstance;
 
 
 /**

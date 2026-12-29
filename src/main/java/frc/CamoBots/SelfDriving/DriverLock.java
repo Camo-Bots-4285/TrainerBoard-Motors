@@ -1,20 +1,10 @@
 package frc.CamoBots.SelfDriving;
 
-import org.wpilib.math.controller.PIDController;
-import org.wpilib.math.filter.SlewRateLimiter;
-import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.driverstation.MatchState;
-import org.wpilib.driverstation.RobotState;
-import org.wpilib.driverstation.Alliance;
-import org.wpilib.driverstation.MatchType;
-import org.wpilib.driverstation.DriverStationErrors;
-import org.wpilib.driverstation.DriverStation;
-import org.wpilib.driverstation.MatchState;
-import org.wpilib.driverstation.RobotState;
-import org.wpilib.driverstation.Alliance;
-import org.wpilib.driverstation.MatchType;
-import org.wpilib.driverstation.DriverStationErrors;
-import org.wpilib.driverstation.Alliance;
+import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.math.filter.SlewRateLimiter;
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.DriverStation.Alliance;
 
 
 /**
@@ -89,7 +79,7 @@ public class DriverLock {
   public static Pose2d currentPose2d() {
     return new Pose2d(
       // new Translation2d(Telemetry.m_poseArray[0], Telemetry.m_poseArray[1]),
-      // new Rotation2d(UnitConversions.degreesToRadians(Telemetry.m_poseArray[2]))
+      // new Rotation2d(Units.degreesToRadians(Telemetry.m_poseArray[2]))
     );
   }
 
@@ -136,7 +126,7 @@ public class DriverLock {
   public static void DriveCalculationPose(double TargetPoseX, double TargetPoseY, double TargetPoseRotation) {
     
     // Alliance-aware X/Y/Rotation difference calculation
-    if (MatchState.getAlliance().orElse(Alliance.BLUE) == Alliance.RED) {
+    if (DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red) {
       PoseDifferenceX = TargetPoseX - currentPose2d().getX();
       PoseDifferenceY = TargetPoseY - currentPose2d().getY();
       PoseDifferenceRotationRaw = currentPose2d().getRotation().getDegrees() - TargetPoseRotation;

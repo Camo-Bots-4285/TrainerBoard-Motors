@@ -1,9 +1,8 @@
 package frc.CamoBots.Pneumatics;
 
-import org.wpilib.hardware.pneumatic.PneumaticsModuleType;
-import org.wpilib.hardware.bus.CANPort;
-import org.wpilib.hardware.pneumatic.DoubleSolenoid;
-import org.wpilib.command2.SubsystemBase;
+import edu.wpi.first.wpilibj.PneumaticsModuleType;
+import edu.wpi.first.wpilibj.DoubleSolenoid;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 /**
  * Solenoid_Double
@@ -36,10 +35,10 @@ public class Solenoid_Double extends SubsystemBase {
    * @param pneumatic_Channel_On  Channel used to extend the solenoid
    * @param pneumatic_Channel_Off Channel used to retract the solenoid
    */
-  public Solenoid_Double(CANPort pneumatic_Hub, int pneumatic_Channel_On, int pneumatic_Channel_Off) {
+  public Solenoid_Double(int pneumatic_Hub, int pneumatic_Channel_On, int pneumatic_Channel_Off) {
     m_doubleSolenoid = new DoubleSolenoid(
       pneumatic_Hub,
-      PneumaticsModuleType.REV_PH,
+      PneumaticsModuleType.REVPH,
       pneumatic_Channel_On,
       pneumatic_Channel_Off
     );
@@ -52,9 +51,9 @@ public class Solenoid_Double extends SubsystemBase {
    */
   public void setSoleniodPosition(boolean extended) {
     if (extended) {
-      m_doubleSolenoid.set(DoubleSolenoid.Value.FORWARD);
+      m_doubleSolenoid.set(DoubleSolenoid.Value.kForward);
     } else {
-      m_doubleSolenoid.set(DoubleSolenoid.Value.REVERSE);
+      m_doubleSolenoid.set(DoubleSolenoid.Value.kReverse);
     }
   }
 

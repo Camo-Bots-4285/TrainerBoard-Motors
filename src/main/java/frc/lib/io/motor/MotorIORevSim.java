@@ -1,6 +1,6 @@
 package frc.lib.io.motor;
 
-import static org.wpilib.units.Units.*;
+import static edu.wpi.first.units.Units.*;
 
 import com.revrobotics.sim.SparkFlexSim;
 import com.revrobotics.sim.SparkMaxSim;
@@ -10,18 +10,14 @@ import com.revrobotics.spark.SparkSim;
 import com.revrobotics.spark.config.SparkBaseConfig;
 import com.revrobotics.spark.config.SparkFlexConfig;
 
-import frc.lib.io.motor.MotorIO;
-import frc.lib.io.motor.MotorIOSim;
-import frc.lib.io.motor.MotorIO.MotorInputs;
+import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularAcceleration;
+import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.Time;
+
+import edu.wpi.first.wpilibj.RobotController;
 import frc.lib.util.Device;
-
-import org.wpilib.math.system.DCMotor;
-import org.wpilib.units.measure.Angle;
-import org.wpilib.units.measure.AngularAcceleration;
-import org.wpilib.units.measure.AngularVelocity;
-import org.wpilib.units.measure.Time;
-
-import org.wpilib.system.RobotController;
 
 
 /**
@@ -91,7 +87,7 @@ public class MotorIORevSim extends MotorIORev implements MotorIOSim {
         // The superclass constructor already applied this config with kPersistParameters.
         // Applying it again would write to the SPARK's flash a second time on every boot.
 
-        //motor.createSimFaultManager();
+        motor.createSimFaultManager();
 
         simState.enable();
 
@@ -115,8 +111,7 @@ public class MotorIORevSim extends MotorIORev implements MotorIOSim {
      */
     @Override
     public void setPosition(Angle position) {
-        //TODO:set load?
-      //  simState.setsetPosition(position.in(Rotations));
+        simState.setPosition(position.in(Rotations));
     }
 
     /**
@@ -202,7 +197,7 @@ public class MotorIORevSim extends MotorIORev implements MotorIOSim {
      */
     @Override
     public void setEncoderPosition(Angle position) {
-        //simState.setPosition(position.in(Rotations));
+        simState.setPosition(position.in(Rotations));
     }
 
 }

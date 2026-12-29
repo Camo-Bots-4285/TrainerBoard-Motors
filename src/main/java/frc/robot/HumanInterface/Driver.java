@@ -1,9 +1,9 @@
 package frc.robot.HumanInterface;
 
 
-import org.wpilib.driverstation.Joystick;
-import org.wpilib.command2.InstantCommand;
-import org.wpilib.command2.button.JoystickButton;
+import edu.wpi.first.wpilibj.Joystick;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
+import edu.wpi.first.wpilibj2.command.button.JoystickButton;
 import frc.robot.HumanInterface.StateMachine.StateManager;
 import frc.robot.HumanInterface.StateMachine.State_Double;
 import frc.robot.HumanInterface.StateMachine.State_Single;

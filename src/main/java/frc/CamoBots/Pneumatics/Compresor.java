@@ -1,8 +1,7 @@
 package frc.CamoBots.Pneumatics;
 
-import org.wpilib.hardware.bus.CANPort;
-import org.wpilib.hardware.pneumatic.Compressor;
-import org.wpilib.hardware.pneumatic.PneumaticsModuleType;
+import edu.wpi.first.wpilibj.Compressor;
+import edu.wpi.first.wpilibj.PneumaticsModuleType;
 
 /**
  * Compresor
@@ -33,11 +32,11 @@ public class Compresor {
    * 
    * @param Compressor_Channel The CAN ID of the REV Pneumatics Hub (PH)
    */
-  public Compresor(CANPort Compressor_Channel) {
+  public Compresor(int Compressor_Channel) {
     // Initialize the compressor with the given channel and set to use the REV PH
     m_compressor = new Compressor(
       Compressor_Channel,
-      PneumaticsModuleType.REV_PH
+      PneumaticsModuleType.REVPH
     );
   }
 

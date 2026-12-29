@@ -3,33 +3,29 @@ package frc.CamoBots.Helpers;
 import java.util.ArrayList;
 import java.util.List;
 
-// import com.pathplanner.lib.commands.PathPlannerAuto;
-// import com.pathplanner.lib.path.PathPlannerPath;
+import com.pathplanner.lib.commands.PathPlannerAuto;
+import com.pathplanner.lib.path.PathPlannerPath;
 
-import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.geometry.Rotation2d;
-import org.littletonrobotics.junction.Logger;
-
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.wpilibj.smartdashboard.Field2d;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import frc.CamoBots.Communication.DigitalButtons.CustomAutoBuilder;
 
 public class AutoPlotHelper {
 
-    // AdvantageKit log paths for AdvantageScope field visualization
-    private static final String AUTO_KEY = "AutoPreview/PlottedAuto";
-    private static final String PATH_KEY = "AutoPreview/PlottedPath";
-    private static final String ROBOT_KEY = "AutoPreview/RobotPose";
+    // Field2d instance used for plotting (pre-match preview)
+    private static final Field2d field = new Field2d();
 
-    /**
-     * Initialize auto plotting.
-     */
+    /** Initialize: Put Field2d on SmartDashboard */
     public static void init() {
-        Logger.recordOutput(AUTO_KEY, new Pose2d[] {});
-        Logger.recordOutput(PATH_KEY, new Pose2d[] {});
-        Logger.recordOutput(ROBOT_KEY, new Pose2d());
+        SmartDashboard.putData("Auto Preview Field", field);
     }
 
     /**
-     * Plot either a PathPlanner auto or custom button sequence.
+     * Plot either a full PathPlanner auto or a custom sequence from button selections.
+     * @param selectedAutoName The auto name from chooser (e.g. "3 Piece" or "Custom")
+     * @param customButtons ButtonSequence (used only if autoName == "Custom")
      */
     public static void plotAutoOrCustom(String selectedAutoName, CustomAutoBuilder customButtons) {
         if (!"Custom".equalsIgnoreCase(selectedAutoName)) {
@@ -39,73 +35,71 @@ public class AutoPlotHelper {
         }
     }
 
-    /** Plot all paths inside a PathPlanner auto file. */
+    /** Plot a full auto using all paths inside the auto file */
     public static void plotAuto(String autoName) {
-        // try {
-        //     List<PathPlannerPath> paths = PathPlannerAuto.getPathGroupFromAutoFile(autoName);
-        //     List<Pose2d> poses = new ArrayList<>();
+        try {
+            List<PathPlannerPath> paths = PathPlannerAuto.getPathGroupFromAutoFile(autoName);
+            List<Pose2d> poses = new ArrayList<>();
 
-        //     for (PathPlannerPath path : paths) {
-        //         poses.addAll(path.getPathPoses());
-        //     }
+            for (PathPlannerPath path : paths) {
+                poses.addAll(path.getPathPoses()); // Reuse internal method
+            }
 
-        //     Logger.recordOutput(AUTO_KEY, poses.toArray(Pose2d[]::new));
-
-        // } catch (Exception e) {
-        //     System.err.println("Failed to load or parse auto: " + autoName);
-        //     e.printStackTrace();
-        // }
+            field.getObject("PlottedAuto").setPoses(poses);
+        } catch (Exception e) {
+            System.err.println("Failed to load or parse auto: " + autoName);
+            e.printStackTrace();
+        }
     }
 
-    /** Get poses from a single PathPlanner path by name. */
+    /** Get poses from a single PathPlanner path by name */
     private static List<Pose2d> getPathPoses(String pathName) {
-        // try {
-        //     PathPlannerPath path = PathPlannerPath.fromPathFile(pathName);
-        //     return path.getPathPoses();
-        // } catch (Exception e) {
-            // System.err.println("Failed to load path: " + pathName);
-            // e.printStackTrace();
+        try {
+            PathPlannerPath path = PathPlannerPath.fromPathFile(pathName);
+            return path.getPathPoses();
+        } catch (Exception e) {
+            System.err.println("Failed to load path: " + pathName);
             return new ArrayList<>();
-       // }
+        }
     }
 
-    /** Plot a single path by name. */
+    /** Plot a single path by name */
     public static void plotPath(String pathName) {
         List<Pose2d> poses = getPathPoses(pathName);
-        Logger.recordOutput(PATH_KEY, poses.toArray(Pose2d[]::new));
+        field.getObject("PlottedPath").setPoses(poses);
     }
 
-    /** Plot a custom auto sequence from button selections. */
+    /** Plot a custom auto sequence from ButtonSequence */
     private static void plotCustomAuto(CustomAutoBuilder customButtons) {
-        List<String> pathNames =
-            CustomAutoBuilder.buildPathSequence(customButtons.getSelectedButtonNames());
-
+        List<String> pathNames = CustomAutoBuilder.buildPathSequence(customButtons.getSelectedButtonNames());
         List<Pose2d> allPoses = new ArrayList<>();
 
         for (String pathName : pathNames) {
             allPoses.addAll(getPathPoses(pathName));
         }
 
-        Logger.recordOutput(AUTO_KEY, allPoses.toArray(Pose2d[]::new));
+        field.getObject("PlottedAuto").setPoses(allPoses);
     }
 
-    /** Clear all plotted poses. */
+    /** Clear all plotted poses from field */
     public static void clear() {
-        Logger.recordOutput(AUTO_KEY, new Pose2d[] {});
-        Logger.recordOutput(PATH_KEY, new Pose2d[] {});
+        field.getObject("PlottedAuto").setPoses(new ArrayList<>());
+        field.getObject("PlottedPath").setPoses(new ArrayList<>());
     }
 
-    /** Update robot pose on the AdvantageScope field. */
+    /** Update robot pose on the field */
     public static void updateRobotPose(double[] poseArray) {
-        if (poseArray != null && poseArray.length >= 3) {
-            Logger.recordOutput(
-                ROBOT_KEY,
-                new Pose2d(
-                    poseArray[0],
-                    poseArray[1],
-                    Rotation2d.fromDegrees(poseArray[2])
-                )
+        if (poseArray.length >= 3) {
+            field.setRobotPose(
+                poseArray[0],
+                poseArray[1],
+                Rotation2d.fromDegrees(poseArray[2])
             );
         }
+    }
+
+    /** Accessor for Field2d if needed externally */
+    public static Field2d getField() {
+        return field;
     }
 }

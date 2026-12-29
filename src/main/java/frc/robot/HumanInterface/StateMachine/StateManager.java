@@ -2,10 +2,10 @@ package frc.robot.HumanInterface.StateMachine;
 
 import java.util.function.Supplier;
 
-import org.wpilib.command2.Command;
-import org.wpilib.command2.Commands;
-import org.wpilib.command2.button.JoystickButton;
-import org.wpilib.command2.button.Trigger;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.button.JoystickButton;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.CamoBots.Helpers.CommandHelper;
 
 /**

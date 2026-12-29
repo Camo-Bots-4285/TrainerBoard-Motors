@@ -15,7 +15,7 @@
 
 package frc.lib.io.servo;
 
-import org.wpilib.units.measure.Angle;
+import edu.wpi.first.units.measure.Angle;
 
 /**
  * Hardware abstraction interface for servo motors. Provides methods for controlling servo position
