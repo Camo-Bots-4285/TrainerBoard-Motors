@@ -15,66 +15,66 @@
 
 package frc.lib.io.vision;
 
-import static org.wpilib.units.Units.Radians;
+// import static org.wpilib.units.Units.Radians;
 
-import frc.lib.sensors.AprilTagCamera.CameraProperties;
-import java.util.function.Supplier;
-import org.photonvision.simulation.PhotonCameraSim;
-import org.photonvision.simulation.SimCameraProperties;
-import org.photonvision.simulation.VisionSystemSim;
-import org.wpilib.fields.Field;
-import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.units.Units;
+// import frc.lib.sensors.AprilTagCamera.CameraProperties;
+// import java.util.function.Supplier;
+// import org.photonvision.simulation.PhotonCameraSim;
+// import org.photonvision.simulation.SimCameraProperties;
+// import org.photonvision.simulation.VisionSystemSim;
+// import org.wpilib.fields.Field;
+// import org.wpilib.math.geometry.Pose2d;
+// import org.wpilib.math.geometry.Rotation2d;
+// import org.wpilib.units.Units;
 
-/**
- * Simulated implementation of {@link VisionIOPhotonVision} using the PhotonVision simulation
- * framework.
- *
- * <p>This class connects a {@link PhotonCameraSim} to a {@link VisionSystemSim} to simulate the
- * behavior of a real PhotonVision camera in a physics-based environment. It allows the robot code
- * to receive realistic vision data based on the robot's simulated pose and the field's AprilTag
- * layout.
- */
-public class VisionIOPhotonVisionSim extends VisionIOPhotonVision {
-    private final Supplier<Pose2d> poseSupplier;
-    private final PhotonCameraSim cameraSim;
-    private final VisionSystemSim system;
+// /**
+//  * Simulated implementation of {@link VisionIOPhotonVision} using the PhotonVision simulation
+//  * framework.
+//  *
+//  * <p>This class connects a {@link PhotonCameraSim} to a {@link VisionSystemSim} to simulate the
+//  * behavior of a real PhotonVision camera in a physics-based environment. It allows the robot code
+//  * to receive realistic vision data based on the robot's simulated pose and the field's AprilTag
+//  * layout.
+//  */
+// public class VisionIOPhotonVisionSim extends VisionIOPhotonVision {
+//     private final Supplier<Pose2d> poseSupplier;
+//     private final PhotonCameraSim cameraSim;
+//     private final VisionSystemSim system;
 
-    public VisionIOPhotonVisionSim(
-            CameraProperties cameraProperties,
-            VisionSystemSim system,
-            Supplier<Pose2d> poseSupplier,
-            Field fieldLayout) {
-        super(cameraProperties);
-        this.poseSupplier = poseSupplier;
-        this.system = system;
+//     public VisionIOPhotonVisionSim(
+//             CameraProperties cameraProperties,
+//             VisionSystemSim system,
+//             Supplier<Pose2d> poseSupplier,
+//             Field fieldLayout) {
+//         super(cameraProperties);
+//         this.poseSupplier = poseSupplier;
+//         this.system = system;
 
-        var simCameraProperties = new SimCameraProperties();
-        if (cameraProperties.cameraMatrix() == null || cameraProperties.distCoeffs() == null) {
-            simCameraProperties.setCalibration(
-                    cameraProperties.resolutionWidth(),
-                    cameraProperties.resolutionHeight(),
-                    Rotation2d.fromRadians(cameraProperties.fov().in(Radians)));
-        } else {
-            simCameraProperties.setCalibration(
-                    cameraProperties.resolutionWidth(),
-                    cameraProperties.resolutionHeight(),
-                    cameraProperties.cameraMatrix(),
-                    cameraProperties.distCoeffs());
-        }
+//         var simCameraProperties = new SimCameraProperties();
+//         if (cameraProperties.cameraMatrix() == null || cameraProperties.distCoeffs() == null) {
+//             simCameraProperties.setCalibration(
+//                     cameraProperties.resolutionWidth(),
+//                     cameraProperties.resolutionHeight(),
+//                     Rotation2d.fromRadians(cameraProperties.fov().in(Radians)));
+//         } else {
+//             simCameraProperties.setCalibration(
+//                     cameraProperties.resolutionWidth(),
+//                     cameraProperties.resolutionHeight(),
+//                     cameraProperties.cameraMatrix(),
+//                     cameraProperties.distCoeffs());
+//         }
 
-        simCameraProperties.setFPS(cameraProperties.fps());
-        simCameraProperties.setAvgLatencyMs(cameraProperties.latency().in(Units.Milliseconds));
-        simCameraProperties.setLatencyStdDevMs(cameraProperties.latencyStdDev().in(Units.Milliseconds));
+//         simCameraProperties.setFPS(cameraProperties.fps());
+//         simCameraProperties.setAvgLatencyMs(cameraProperties.latency().in(Units.Milliseconds));
+//         simCameraProperties.setLatencyStdDevMs(cameraProperties.latencyStdDev().in(Units.Milliseconds));
 
-        cameraSim = new PhotonCameraSim(super.photonCamera, simCameraProperties, fieldLayout);
-        this.system.addCamera(cameraSim, cameraProperties.robotToCamera());
-    }
+//         cameraSim = new PhotonCameraSim(super.photonCamera, simCameraProperties, fieldLayout);
+//         this.system.addCamera(cameraSim, cameraProperties.robotToCamera());
+//     }
 
-    @Override
-    public void updateInputs(VisionIOInputs inputs) {
-        system.update(poseSupplier.get());
-        super.updateInputs(inputs);
-    }
-}
+//     @Override
+//     public void updateInputs(VisionIOInputs inputs) {
+//         system.update(poseSupplier.get());
+//         super.updateInputs(inputs);
+//     }
+// }

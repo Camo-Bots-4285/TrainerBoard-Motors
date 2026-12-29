@@ -2,7 +2,7 @@ package frc.CamoBots.Communication.DigitalButtons;
 
 import org.wpilib.networktables.NetworkTable;
 import org.wpilib.networktables.NetworkTableEntry;
-import org.wpilib.command2.button.Trigger;
+import org.wpilib.command3.Trigger;
 
 /**
  * ButtonSingle

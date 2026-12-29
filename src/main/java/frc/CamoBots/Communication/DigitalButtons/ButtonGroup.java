@@ -2,8 +2,10 @@ package frc.CamoBots.Communication.DigitalButtons;
 
 import org.wpilib.networktables.NetworkTable;
 import org.wpilib.networktables.NetworkTableEntry;
-import org.wpilib.command2.SubsystemBase;
-import org.wpilib.command2.button.Trigger;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Mechanism;
+import org.wpilib.command3.Scheduler;
+import org.wpilib.command3.Trigger;
 
 /**
  * ButtonGroup
@@ -22,7 +24,7 @@ import org.wpilib.command2.button.Trigger;
  * @author CD
  * @since 2025 FRC Off Season
  */
-public class ButtonGroup extends SubsystemBase {
+public class ButtonGroup implements Mechanism {
 
     private final NetworkTableEntry[] buttons;    // Button entries on NetworkTables
     private final String[] buttonNames;           // Corresponding button names
@@ -50,6 +52,8 @@ public class ButtonGroup extends SubsystemBase {
             buttons[0].setBoolean(true);
             lastActiveIndex = 0;
         }
+
+        Scheduler.getDefault().addPeriodic(this::periodic);
     }
 
     /**
@@ -116,7 +120,6 @@ public class ButtonGroup extends SubsystemBase {
      * Ensures only one button remains active at any time.
      * Uses event-driven logic to minimize unnecessary writes.
      */
-    @Override
     public void periodic() {
         int newActiveIndex = getChangedButtonIndex();
 

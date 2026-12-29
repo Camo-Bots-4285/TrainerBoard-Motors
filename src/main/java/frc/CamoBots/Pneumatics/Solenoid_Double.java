@@ -3,7 +3,6 @@ package frc.CamoBots.Pneumatics;
 import org.wpilib.hardware.pneumatic.PneumaticsModuleType;
 import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.hardware.pneumatic.DoubleSolenoid;
-import org.wpilib.command2.SubsystemBase;
 
 /**
  * Solenoid_Double
@@ -24,7 +23,7 @@ import org.wpilib.command2.SubsystemBase;
  * @author CD
  * @since 2025 FRC Off Season
  */
-public class Solenoid_Double extends SubsystemBase {
+public class Solenoid_Double {
 
   // Internal DoubleSolenoid object that controls the pneumatic output
   private final DoubleSolenoid m_doubleSolenoid;

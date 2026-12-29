@@ -63,7 +63,7 @@ public final class Constants {
     public static final Mode simMode = Mode.SIM;
     public static final Mode currentMode = RobotBase.isReal() ? Mode.REAL : simMode;
 
-    public static final boolean tuningMode =true;
+    public static final boolean TUNING_MODE =true;
     public static final boolean disableHAL = false;
 
     public static enum Mode {
@@ -311,7 +311,7 @@ public final class Constants {
                 Actuator = 
                     new FlywheelActuatorSim(
                         NAME,
-                        new MotorIORevSim(NAME, getREVConfig(),Ports.SingleMotor,ROTOR_TO_SENSOR,SENSOR_TO_Actuator,DCMOTOR),
+                        new MotorIORevSim(NAME, getREVConfig(),Ports.SingleMotor,DCMOTOR),
                         DCMOTOR, SENSOR_TO_Actuator,1,MOI, TOLERANCE_VELOCITY);
                 break;
             case REPLAY:
@@ -515,7 +515,7 @@ public final class Constants {
                 Actuator = 
                     new FlywheelActuatorSim(
                         NAME,
-                        new MotorIORevSim(NAME, getREVConfig(),Ports.SingleMotor,ROTOR_TO_SENSOR,SENSOR_TO_Actuator,DCMOTOR),
+                        new MotorIORevSim(NAME, getREVConfig(),Ports.DoubleMotorMain,DCMOTOR),
                         DCMOTOR, SENSOR_TO_Actuator,1,MOI, TOLERANCE_VELOCITY);
                 break;
             case REPLAY:

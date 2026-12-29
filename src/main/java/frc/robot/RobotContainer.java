@@ -109,10 +109,10 @@ public class RobotContainer {
         //btn_3.whileTrue(m_singleMotor.setVelocity(SingleMotorConstants.Setpoint.UNJAM).alongWith(m_doubleMotor.setSetpoint(DoubleMotorConstants.Setpoint.RAISED)).withName("Unjam"));
         //btn_2.whileTrue(m_singleMotor.setVelocity(SingleMotorConstants.Setpoint.FUNBOB).alongWith(m_doubleMotor.setSetpoint(DoubleMotorConstants.Setpoint.FUNBOB)).withName("FUNBOB"));
 
-        m_intake.setDefaultCommand(m_intake.setSetpoint(IntakeOptions.STOP));
-        btn_7.whileTrue(m_intake.setPoint(Degrees.of(0)));
-       btn_5.whileTrue(m_intake.setPoint(Degrees.of(90)));
-       btn_8.whileTrue(m_intake.setPoint(Degrees.of(-90)));
+    //     m_intake.setDefaultCommand(m_intake.setSetpoint(IntakeOptions.STOP));
+    //     btn_7.whileTrue(m_intake.setPoint(Degrees.of(0)));
+    //    btn_5.whileTrue(m_intake.setPoint(Degrees.of(90)));
+    //    btn_8.whileTrue(m_intake.setPoint(Degrees.of(-90)));
 
        // TODO: Find replacement for SmartDashboard things
        //SmartDashboard.putData("Intake",m_intake.setSetpoint(IntakeOptions.INTAKE));
@@ -168,7 +168,7 @@ public class RobotContainer {
      * @return the command to run in autonomous mode
      */
     public Command getAutonomousCommand() {
-        return Commands.none();
+        return Command.noRequirements(coroutine -> {}).named("No Command");
         //return AutoBuilder.buildAuto("Test");
     }
 

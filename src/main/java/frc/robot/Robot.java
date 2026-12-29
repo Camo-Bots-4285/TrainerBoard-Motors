@@ -1,6 +1,4 @@
-// Copyright (c) FIRST and other WPILib contributors.
-// Open Source Software; you can modify and/or share it under the terms of
-// the WPILib BSD license file in the root directory of this project.
+
 
 package frc.robot;
 
@@ -9,7 +7,6 @@ import org.littletonrobotics.junction.Logger;
 
 import org.wpilib.command3.Scheduler;
 import org.wpilib.system.Timer;
-
 import frc.CamoBots.Logger.AdvantageKitLogger;
 import frc.robot.Constants.Ports;
 
@@ -24,7 +21,7 @@ public class Robot extends LoggedOpModeRobot {
     public double teleOpStartTime;
     public double teleOpTime;
 
-    private CommandScheduler m_commandScheduler;
+
 
     public Robot() {
 
@@ -33,9 +30,6 @@ public class Robot extends LoggedOpModeRobot {
 
         // Create RobotContainer after logger initialization
         m_robotContainer = new RobotContainer();
-
-        // Initialize command scheduler
-        m_commandScheduler = CommandScheduler.getInstance();
 
         // Silence joystick warning when not on a real robot
         //DriverStation.silenceJoystickConnectionWarning(!isReal());
@@ -49,7 +43,7 @@ public class Robot extends LoggedOpModeRobot {
     public void robotPeriodic() {
 
         // Run command scheduler every robot loop
-        m_commandScheduler.run();
+        //Schedule.run();
 
         // Log match time
         Logger.recordOutput("Robot/Time", Timer.getMatchTime());
@@ -71,4 +65,4 @@ public class Robot extends LoggedOpModeRobot {
     public RobotContainer getRobotContainer() {
         return m_robotContainer;
     }
-}
+} 

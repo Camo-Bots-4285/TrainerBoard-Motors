@@ -4,7 +4,8 @@ package frc.robot.opmodes;
 import org.wpilib.opmode.Autonomous;
 import org.wpilib.opmode.PeriodicOpMode;
 
-import org.wpilib.command2.Command;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Scheduler;
 
 import frc.robot.Robot;
 
@@ -45,7 +46,7 @@ public class AutonomousMode extends PeriodicOpMode {
             robot.getRobotContainer().getAutonomousCommand();
         
         if (autonomousCommand != null) {
-            autonomousCommand.execute();
+            Scheduler.getDefault().schedule(autonomousCommand);
         }
     }
 
@@ -57,7 +58,7 @@ public class AutonomousMode extends PeriodicOpMode {
     @Override
     public void end() {
         if (autonomousCommand != null) {
-            autonomousCommand.cancel();
+            Scheduler.getDefault().cancel(autonomousCommand);
         }
     }
 }

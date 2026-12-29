@@ -4,8 +4,6 @@ import org.wpilib.telemetry.Telemetry;
 import org.wpilib.tunable.Selectable;
 import org.wpilib.tunable.Tunables;
 
-import org.wpilib.command2.SubsystemBase;
-
 import frc.CamoBots.Communication.DashBoard.DashBoardAddOns;
 
 /**
@@ -17,7 +15,7 @@ import frc.CamoBots.Communication.DashBoard.DashBoardAddOns;
  * WPILib 2027 replacement for SendableChooser
  * and SmartDashboard.
  */
-public class ElasticDisplay extends SubsystemBase {
+public class ElasticDisplay {
 
     // --------------------------------------------------
     // Selectable dashboard options
@@ -127,13 +125,16 @@ public class ElasticDisplay extends SubsystemBase {
 
         DashBoardAddOns.FieldDisplay_clear();
 
+        //Add a photo as a camera stream updates every 5 sec
+       //System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
+       //new StaticImageStream("LogoImage", "/home/lvuser/deploy/logo.jpg", 640, 480);
+
     }
 
 
     /**
      * Periodic telemetry updates.
      */
-    @Override
     public void periodic() {
 
         // Publish current selections for AdvantageScope

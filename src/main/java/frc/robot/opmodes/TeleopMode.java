@@ -4,7 +4,7 @@ package frc.robot.opmodes;
 import org.wpilib.opmode.Teleop;
 import org.wpilib.opmode.PeriodicOpMode;
 
-import org.wpilib.command2.CommandScheduler;
+import org.wpilib.command3.Scheduler;
 
 import frc.robot.Robot;
 
@@ -34,6 +34,6 @@ public class TeleopMode extends PeriodicOpMode {
     public void end() {
 
         // Cancel any remaining commands when teleop ends
-        CommandScheduler.getInstance().cancelAll();
+        Scheduler.getDefault().cancelAll();
     }
 }

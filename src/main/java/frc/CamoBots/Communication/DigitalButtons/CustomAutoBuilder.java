@@ -4,9 +4,6 @@ import org.littletonrobotics.junction.Logger;
 import org.wpilib.networktables.NetworkTable;
 import org.wpilib.networktables.NetworkTableEntry;
 import org.wpilib.telemetry.Telemetry;
-import org.wpilib.tunable.Tunable;
-import org.wpilib.tunable.Selectable;
-import org.wpilib.command2.SubsystemBase;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,7 +23,7 @@ import java.util.List;
  * @author CD
  * @since 2025 FRC Off Season
  */
-public class CustomAutoBuilder extends SubsystemBase {
+public class CustomAutoBuilder {
     private final NetworkTableEntry[] buttons;     // User-selectable buttons
     private final String[] buttonNames;            // Names of selectable buttons
     private final List<Integer> activeButtonIndices = new ArrayList<>(); // Confirmed button sequence
@@ -71,6 +68,7 @@ public class CustomAutoBuilder extends SubsystemBase {
         backButton.setBoolean(false);
         confirmButton.setBoolean(false);
         finishedButton.setBoolean(false);
+        
     }
 
     /**

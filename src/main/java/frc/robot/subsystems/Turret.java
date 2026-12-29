@@ -4,23 +4,17 @@ import static org.wpilib.units.Units.*;
 
 import java.util.function.Supplier;
 
-import org.littletonrobotics.junction.Logger;
 
-import org.wpilib.math.geometry.Pose3d;
-import org.wpilib.math.geometry.Rotation3d;
 import org.wpilib.units.measure.Angle;
-import org.wpilib.units.measure.Voltage;
-import org.wpilib.command2.Command;
-import org.wpilib.command2.SubsystemBase;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Mechanism;
+import org.wpilib.command3.Scheduler;
 
 import frc.lib.io.motor.MotorIO.PIDSlot;
 import frc.lib.actuators.flywheel.FlywheelActuator;
-import frc.lib.util.LoggedTunableNumber;
-import frc.robot.Constants.IntakeConstants;
-import frc.robot.Constants.DoubleMotorConstants.Setpoint;
-import frc.robot.Constants.IntakeConstants.IntakeOptions;
 
-public class Turret extends SubsystemBase{
+
+public class Turret implements Mechanism, AutoCloseable{
 
     private final FlywheelActuator<?> Yaw;
     private final FlywheelActuator<?> Pitch;
@@ -29,9 +23,11 @@ public class Turret extends SubsystemBase{
     {
         this.Yaw = Yaw;
         this.Pitch = Pitch;
+
+        Scheduler.getDefault().addPeriodic(this::periodic);
     }
 
-@Override
+
     public void periodic()
     {
 
@@ -43,12 +39,12 @@ public class Turret extends SubsystemBase{
    
 public Command setPoint (Angle target){
  return this.run(
-    ()-> {
+    c-> {
 
         Yaw.runUnprofiledPosition(target,PIDSlot.SLOT_0);
 
     }
- ).withName("Go to" + target.in(Rotations));
+ ).named("Go to" + target.in(Rotations));
 
 
 }
@@ -75,7 +71,7 @@ public Command setAim(Supplier<Angle> rawPitch, Supplier<Angle> rawYaw){
 
 
     return this.run(
-        ()-> {
+        c-> {
 
             Angle Yaw_ = turretFilter(rawYaw.get());
             Angle Pitch_ = rawPitch.get();
@@ -87,7 +83,15 @@ public Command setAim(Supplier<Angle> rawPitch, Supplier<Angle> rawYaw){
 
 
 
-    );
+    ).named("SetAim");
 
 }
+
+    /** Closes all underlying actuators and releases resources. */
+
+    public void close() {
+        Yaw.close();
+        Pitch.close();
+    }
+
 }

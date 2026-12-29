@@ -21,7 +21,7 @@ import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 
 import frc.lib.io.motor.MotorIO;
 import frc.lib.io.motor.MotorIO.ControlType;
-import frc.lib.io.motor.MotorIO.MotorInputs;
+import frc.lib.io.motor.MotorIO.MotorIOInputs;
 import frc.lib.io.motor.MotorIO.PIDSlot;
 import frc.lib.util.Device;
 import frc.lib.util.PID;
@@ -285,7 +285,7 @@ public class MotorIORev implements MotorIO {
      * @param inputs Motor input structure to populate.
      */
     @Override
-public void updateInputs(MotorInputs inputs) {
+public void updateInputs(MotorIOInputs inputs) {
 
     var busVoltage = motor.getBusVoltage();
     var appliedOutput = motor.getAppliedOutput();
@@ -309,7 +309,7 @@ public void updateInputs(MotorInputs inputs) {
         inputs.supplyCurrent = Amps.of(outputCurrent.get());
 
     // REVLib exposes no torque-producing current signal
-    inputs.torqueCurrent = Amps.of(UNSUPPORTED_SIGNAL);
+    inputs.torqueCurrent = Amps.of(Double.NaN);
 
     if (temperature.isValid())
         inputs.temperature = Celsius.of(temperature.get());
@@ -612,11 +612,6 @@ public void updateInputs(MotorInputs inputs) {
                 PersistMode.kNoPersistParameters
             )
         );
-    }
-
-    @Override
-    public  int getNumberOfMotors() {
-        return followers.length + 1;
     }
 
     @Override
