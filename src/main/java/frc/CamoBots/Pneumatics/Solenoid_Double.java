@@ -1,8 +1,14 @@
 package frc.CamoBots.Pneumatics;
 
+<<<<<<< Updated upstream
 import edu.wpi.first.wpilibj.PneumaticsModuleType;
 import edu.wpi.first.wpilibj.DoubleSolenoid;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+=======
+import org.wpilib.hardware.pneumatic.PneumaticsModuleType;
+import org.wpilib.hardware.bus.CANPort;
+import org.wpilib.hardware.pneumatic.DoubleSolenoid;
+>>>>>>> Stashed changes
 
 /**
  * Solenoid_Double
@@ -23,7 +29,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
  * @author CD
  * @since 2025 FRC Off Season
  */
-public class Solenoid_Double extends SubsystemBase {
+public class Solenoid_Double {
 
   // Internal DoubleSolenoid object that controls the pneumatic output
   private final DoubleSolenoid m_doubleSolenoid;

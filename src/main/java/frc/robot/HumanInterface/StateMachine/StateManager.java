@@ -1,5 +1,6 @@
 package frc.robot.HumanInterface.StateMachine;
 
+<<<<<<< Updated upstream
 import java.util.function.Supplier;
 
 import edu.wpi.first.wpilibj2.command.Command;
@@ -7,6 +8,11 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.JoystickButton;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.CamoBots.Helpers.CommandHelper;
+=======
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Trigger;
+import org.wpilib.command3.button.JoystickButton;
+>>>>>>> Stashed changes
 
 /**
  * StateManager:
@@ -88,7 +94,7 @@ public class StateManager{
             Trigger stateTrigger = new Trigger(() -> getState() == stateInstance);
             Trigger combined = stateTrigger.and(buttons[i]);
     
-            Supplier<Command> cmdSupplier = switch (index) {
+            Command command = switch (index) {
                 case 0 -> stateInstance.Button_1();
                 case 1 -> stateInstance.Button_2();
                 case 2 -> stateInstance.Button_3();
@@ -101,20 +107,18 @@ public class StateManager{
                 case 9 -> stateInstance.Button_10();
                 case 10 -> stateInstance.Button_11();
                 case 11 -> stateInstance.Button_12();
-                default -> () -> Commands.none();
+                default -> Command.noRequirements(coroutine -> {}).named("No Command");
             };
     
-            //  Wrap the supplier with null and exception safety
-            Supplier<Command> safeSupplier = CommandHelper.returnIfValidSupplier(cmdSupplier);
 
-            // Bind command with desired trigger type
-            switch (bindTypes[i]) {
-                case WHILE_TRUE     -> combined.whileTrue(safeSupplier.get());
-                case ON_TRUE        -> combined.onTrue(safeSupplier.get());
-                case TOGGLE_ON_TRUE -> combined.toggleOnTrue(safeSupplier.get());
+            if (command != null) {
+                switch (bindTypes[i]) {
+                    case WHILE_TRUE     -> combined.whileTrue(command);
+                    case ON_TRUE        -> combined.onTrue(command);
+                    case TOGGLE_ON_TRUE -> combined.toggleOnTrue(command);
+                }
             }
+    
         }
     }
-    
- 
 }

@@ -1,9 +1,16 @@
 package frc.robot.HumanInterface;
 
+<<<<<<< Updated upstream
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+=======
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.tunable.Selectable;
+import org.wpilib.tunable.Tunables;
+
+>>>>>>> Stashed changes
 import frc.CamoBots.Communication.DashBoard.DashBoardAddOns;
 
 
@@ -15,7 +22,11 @@ import frc.CamoBots.Communication.DashBoard.DashBoardAddOns;
  * <p>
  * TODO: Add more SendableChoosers or buttons as needed.
  */
+<<<<<<< Updated upstream
 public class ElasticDisplay extends SubsystemBase{
+=======
+public class ElasticDisplay {
+>>>>>>> Stashed changes
 
     //Defines senable choosers
     public static SendableChooser<String> mChooser_Robot = new SendableChooser<>();
@@ -66,10 +77,36 @@ public class ElasticDisplay extends SubsystemBase{
 
     }
 
+<<<<<<< Updated upstream
    @Override
    public void periodic() {
     //Auto updated the robot pose on the feild
     // DashBoardAddOns.FieldDisplay_UpdateRobotPose(m_Telemetry.m_poseArray);
+=======
+
+    /**
+     * Periodic telemetry updates.
+     */
+    public void periodic() {
+
+        // Publish current selections for AdvantageScope
+        // and other telemetry consumers.
+
+        Telemetry.log(
+                "Robot/SelectedRobot",
+                mChooser_Robot.getSelected()
+        );
+
+        Telemetry.log(
+                "Robot/SelectedBattery",
+                mChooser_Battery.getSelected()
+        );
+
+        Telemetry.log(
+                "Robot/SelectedAuto",
+                mChooser_Auto.getSelected()
+        );
+>>>>>>> Stashed changes
 
     }
 }

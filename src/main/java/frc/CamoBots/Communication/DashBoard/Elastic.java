@@ -8,6 +8,7 @@
 
 package frc.CamoBots.Communication.DashBoard;
 
+<<<<<<< Updated upstream
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -15,6 +16,14 @@ import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.networktables.PubSubOption;
 import edu.wpi.first.networktables.StringPublisher;
 import edu.wpi.first.networktables.StringTopic;
+=======
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.networktables.PubSubOption;
+import org.wpilib.networktables.StringPublisher;
+import org.wpilib.networktables.StringTopic;
+>>>>>>> Stashed changes
+
+import io.avaje.jsonb.Json;
 
 public final class Elastic {
   private static final StringTopic notificationTopic =
@@ -24,6 +33,7 @@ public final class Elastic {
   private static final StringTopic selectedTabTopic =
       NetworkTableInstance.getDefault().getStringTopic("/Elastic/SelectedTab");
   private static final StringPublisher selectedTabPublisher =
+<<<<<<< Updated upstream
       selectedTabTopic.publish(PubSubOption.keepDuplicates(true));
   private static final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -40,6 +50,59 @@ public final class Elastic {
       e.printStackTrace();
     }
   }
+=======
+      selectedTabTopic.publish(PubSubOption.KEEP_DUPLICATES);
+
+
+  /**
+   * Represents the possible levels of notifications for the Elastic dashboard. These levels are
+   * used to indicate the severity or type of notification.
+   */
+  public enum NotificationLevel {
+    /** Informational Message */
+    INFO,
+    /** Warning message */
+    WARNING,
+    /** Error message */
+    ERROR
+  }
+
+/**
+ * Sends a notification to the Elastic dashboard.
+ *
+ * @param notification The notification to publish.
+ */
+public static void sendNotification(Notification notification) {
+    if (notification == null) return;
+
+    String json = "{"
+        + "\"level\":\"" + notification.level + "\","
+        + "\"title\":\"" + escapeJSON(notification.title) + "\","
+        + "\"description\":\"" + escapeJSON(notification.description) + "\","
+        + "\"displayTime\":" + notification.displayTimeMillis + ","
+        + "\"width\":" + notification.width + ","
+        + "\"height\":" + notification.height
+        + "}";
+
+    notificationPublisher.set(json);
+}
+
+/**
+ * Escapes special characters for JSON strings.
+ */
+private static String escapeJSON(String value) {
+    if (value == null) return "";
+
+    return value
+        .replace("\\", "\\\\")
+        .replace("\"", "\\\"")
+        .replace("\b", "\\b")
+        .replace("\f", "\\f")
+        .replace("\n", "\\n")
+        .replace("\r", "\\r")
+        .replace("\t", "\\t");
+}
+>>>>>>> Stashed changes
 
   /**
    * Selects the tab of the dashboard with the given name. If no tab matches the name, this will
@@ -69,6 +132,7 @@ public final class Elastic {
    * properties such as level, title, description, display time, and dimensions to control how the
    * notification is displayed on the dashboard.
    */
+<<<<<<< Updated upstream
   public static class Notification {
     @JsonProperty("level")
     private NotificationLevel level;
@@ -86,6 +150,26 @@ public final class Elastic {
     private double width;
 
     @JsonProperty("height")
+=======
+  
+  public static class Notification {
+
+    private NotificationLevel level;
+
+
+    private String title;
+
+
+    private String description;
+
+
+    private int displayTimeMillis;
+
+
+    private double width;
+
+
+>>>>>>> Stashed changes
     private double height;
 
     /**
