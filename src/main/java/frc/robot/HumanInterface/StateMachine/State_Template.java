@@ -2,7 +2,11 @@ package frc.robot.HumanInterface.StateMachine;
 
 import java.util.function.Supplier;
 
+<<<<<<< Updated upstream
 import edu.wpi.first.wpilibj2.command.Command;
+=======
+import org.wpilib.command3.Command;
+>>>>>>> Stashed changes
 
 
 /**
@@ -38,21 +42,21 @@ public abstract class State_Template {
     public abstract String Current_State();
 
     /** Command to run immediately when switching to this state (e.g., cleanup or setup) */
-    public abstract Supplier<Command> OnSwitchCommand();
+    public abstract Command OnSwitchCommand();
 
     // Commands mapped to joystick buttons 1 through 12
-    public abstract Supplier<Command> Button_1();
-    public abstract Supplier<Command> Button_2();
-    public abstract Supplier<Command> Button_3();
-    public abstract Supplier<Command> Button_4();
-    public abstract Supplier<Command> Button_5();
-    public abstract Supplier<Command> Button_6();
-    public abstract Supplier<Command> Button_7();
-    public abstract Supplier<Command> Button_8();
-    public abstract Supplier<Command> Button_9();
-    public abstract Supplier<Command> Button_10();
-    public abstract Supplier<Command> Button_11();
-    public abstract Supplier<Command> Button_12();
+    public abstract Command Button_1();
+    public abstract Command Button_2();
+    public abstract Command Button_3();
+    public abstract Command Button_4();
+    public abstract Command Button_5();
+    public abstract Command Button_6();
+    public abstract Command Button_7();
+    public abstract Command Button_8();
+    public abstract Command Button_9();
+    public abstract Command Button_10();
+    public abstract Command Button_11();
+    public abstract Command Button_12();
 
 }
 

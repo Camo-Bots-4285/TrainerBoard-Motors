@@ -2,8 +2,12 @@ package frc.robot.HumanInterface.StateMachine;
 
 import java.util.function.Supplier;
 
+<<<<<<< Updated upstream
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+=======
+import org.wpilib.command3.Command;
+>>>>>>> Stashed changes
 
 
 /**
@@ -28,70 +32,70 @@ public class State_Double extends State_Template {
     }
 
     @Override
-    public Supplier<Command> OnSwitchCommand() {
-        return () -> Commands.none();  // No special action on state switch
+    public Command OnSwitchCommand() {
+        return  Command.noRequirements(coroutine -> {}).named("No Command");  // No special action on state switch
     }
 
     @Override
-    public Supplier<Command> Button_1() {
+    public Command Button_1() {
         // Return Zero command wrapped by helper to check validity
-        return  ()-> Commands.none();
+        return   Command.noRequirements(coroutine -> {}).named("No Command");
     }
 
     // All other buttons currently have no associated commands and return no-ops
     @Override
-    public Supplier<Command> Button_2() {
-        return () -> Commands.none();
+    public Command Button_2() {
+        return  Command.noRequirements(coroutine -> {}).named("No Command");
     }
 
     @Override
-    public Supplier<Command> Button_3() {
-        return () -> Commands.none();
+    public Command Button_3() {
+        return  Command.noRequirements(coroutine -> {}).named("No Command");
     }
 
     @Override
-    public Supplier<Command> Button_4() {
-        return () -> Commands.none();
+    public Command Button_4() {
+        return  Command.noRequirements(coroutine -> {}).named("No Command");
     }
 
     @Override
-    public Supplier<Command> Button_5() {
-        return () -> Commands.none();
+    public Command Button_5() {
+        return  Command.noRequirements(coroutine -> {}).named("No Command");
     }
 
     @Override
-    public Supplier<Command> Button_6() {
-        return () -> Commands.none();
+    public Command Button_6() {
+        return  Command.noRequirements(coroutine -> {}).named("No Command");
     }
 
     @Override
-    public Supplier<Command> Button_7() {
-        return () -> Commands.none();
+    public Command Button_7() {
+        return  Command.noRequirements(coroutine -> {}).named("No Command");
     }
 
     @Override
-    public Supplier<Command> Button_8() {
-        return () -> Commands.none();
+    public Command Button_8() {
+        return  Command.noRequirements(coroutine -> {}).named("No Command");
     }
 
     @Override
-    public Supplier<Command> Button_9() {
-        return () -> Commands.none();
+    public Command Button_9() {
+        return  Command.noRequirements(coroutine -> {}).named("No Command");
     }
 
     @Override
-    public Supplier<Command> Button_10() {
-        return () -> Commands.none();
+    public Command Button_10() {
+        return  Command.noRequirements(coroutine -> {}).named("No Command");
     }
 
     @Override
-    public Supplier<Command> Button_11() {
-        return () -> Commands.none();
+    public Command Button_11() {
+        return  Command.noRequirements(coroutine -> {}).named("No Command");
     }
 
     @Override
-    public Supplier<Command> Button_12() {
-        return () -> Commands.none();
+    public Command Button_12() {
+        return  Command.noRequirements(coroutine -> {}).named("No Command");
     }
 
 }

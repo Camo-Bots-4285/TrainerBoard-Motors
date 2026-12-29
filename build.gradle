@@ -1,7 +1,13 @@
 plugins {
     id "java"
+<<<<<<< Updated upstream
     id "edu.wpi.first.GradleRIO" version "2026.2.1"
     id "io.freefair.lombok" version "8.6"//For W8
+=======
+    id "application"
+    id "org.wpilib.GradleRIO" version "2027.1-1.0-beta"
+    
+>>>>>>> Stashed changes
 }
 
 java {
@@ -11,8 +17,15 @@ java {
 
 def ROBOT_MAIN_CLASS = "frc.robot.Main"
 
+<<<<<<< Updated upstream
 // Define my targets (RoboRIO) and artifacts (deployable files)
 // This is added by GradleRIO's backing project DeployUtils.
+=======
+// ============================================================
+// DEPLOYMENT CONFIGURATION
+// ============================================================
+
+>>>>>>> Stashed changes
 deploy {
     targets {
         roborio(getTargetTypeClass('RoboRIO')) {
@@ -44,6 +57,7 @@ deploy {
 
 def deployArtifact = deploy.targets.roborio.artifacts.frcJava
 
+<<<<<<< Updated upstream
 // Set to true to use debug for all targets including JNI, which will drastically impact
 // performance.
 wpi.java.debugJni = false
@@ -53,27 +67,84 @@ def includeDesktopSupport = false
 
 // Defining my dependencies. In this case, WPILib (+ friends), and vendor libraries.
 // Also defines JUnit 5.
+=======
+// ============================================================
+// WPILIB CONFIGURATION
+// ============================================================
+
+wpi.java.runSimWithDebugJni = false
+
+// ============================================================
+// ADVANTAGEKIT VERSION
+// ============================================================
+
+def akitJson = new groovy.json.JsonSlurper().parseText(
+    file("vendordeps/AdvantageKit.json").text
+)
+
+def akitVersion = akitJson.version
+
+println "AdvantageKit version: ${akitVersion}"
+
+// ============================================================
+// DEPENDENCIES
+// ============================================================
+
+>>>>>>> Stashed changes
 dependencies {
+
+    // WPILib
     annotationProcessor wpi.java.deps.wpilibAnnotations()
+
     implementation wpi.java.deps.wpilib()
     implementation wpi.java.vendor.java()
 
+<<<<<<< Updated upstream
     roborioDebug wpi.java.deps.wpilibJniDebug(wpi.platforms.roborio)
     roborioDebug wpi.java.vendor.jniDebug(wpi.platforms.roborio)
+=======
+    // AdvantageKit
+    annotationProcessor "org.littletonrobotics.akit:akit-processor:${akitVersion}"
+
+    // Lombok
+    compileOnly "org.projectlombok:lombok:1.18.42"
+    annotationProcessor "org.projectlombok:lombok:1.18.42"
+
+    // W8 Library dependencies
+    implementation "org.apache.commons:commons-lang3:3.18.0"
+
+    // ========================================================
+    // SYSTEMCORE NATIVE DEPENDENCIES
+    // ========================================================
+
+    systemcoreDebug wpi.java.deps.wpilibJniDebug(wpi.platforms.systemcore)
+    systemcoreDebug wpi.java.vendor.jniDebug(wpi.platforms.systemcore)
+>>>>>>> Stashed changes
 
     roborioRelease wpi.java.deps.wpilibJniRelease(wpi.platforms.roborio)
     roborioRelease wpi.java.vendor.jniRelease(wpi.platforms.roborio)
 
+    // ========================================================
+    // DESKTOP SIMULATION DEPENDENCIES
+    // ========================================================
+
     nativeDebug wpi.java.deps.wpilibJniDebug(wpi.platforms.desktop)
     nativeDebug wpi.java.vendor.jniDebug(wpi.platforms.desktop)
+
     simulationDebug wpi.sim.enableDebug()
 
     nativeRelease wpi.java.deps.wpilibJniRelease(wpi.platforms.desktop)
     nativeRelease wpi.java.vendor.jniRelease(wpi.platforms.desktop)
+
     simulationRelease wpi.sim.enableRelease()
+
+    // ========================================================
+    // TESTING
+    // ========================================================
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.1'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+<<<<<<< Updated upstream
 
     //For Advantage Kit
     def akitJson = new groovy.json.JsonSlurper().parseText(new File(projectDir.getAbsolutePath() + "/vendordeps/AdvantageKit.json").text)
@@ -81,17 +152,55 @@ dependencies {
 
     //For W8
     implementation "org.apache.commons:commons-lang3:3.18.0"
+=======
 }
+
+// ============================================================
+// ADVANTAGEKIT REPLAY WATCH
+// ============================================================
+
+tasks.register('replayWatch', JavaExec) {
+    mainClass = 'org.littletonrobotics.junction.ReplayWatch'
+    classpath = sourceSets.main.runtimeClasspath
+}
+
+// ============================================================
+// JAVA RUN CONFIGURATION
+// ============================================================
+
+run {
+    standardInput = System.in
+>>>>>>> Stashed changes
+}
+
+// ============================================================
+// TEST CONFIGURATION
+// ============================================================
 
 test {
     useJUnitPlatform()
-    systemProperty 'junit.jupiter.extensions.autodetection.enabled', 'true'
+
+    systemProperty(
+        'junit.jupiter.extensions.autodetection.enabled',
+        'true'
+    )
 }
 
+<<<<<<< Updated upstream
 // Simulation configuration (e.g. environment variables).
+=======
+// ============================================================
+// SIMULATION CONFIGURATION
+// ============================================================
+
+// Simulation GUI
+>>>>>>> Stashed changes
 wpi.sim.addGui().defaultEnabled = true
+
+// Driver Station simulation
 wpi.sim.addDriverstation()
 
+<<<<<<< Updated upstream
 // Setting up my Jar File. In this case, adding all libraries into the main jar ('fat jar')
 // in order to make them all available at runtime. Also adding the manifest so WPILib
 // knows where to look for our Robot Class.
@@ -111,7 +220,44 @@ wpi.java.configureTestTasks(test)
 
 // Configure string concat to always inline compile
 tasks.withType(JavaCompile) {
+=======
+// ============================================================
+// APPLICATION CONFIGURATION
+// ============================================================
+
+application.mainClass = ROBOT_MAIN_CLASS
+
+deployArtifact.configureApplication(application)
+
+wpi.java.configureApplication(application)
+wpi.java.configureTestTasks(test)
+
+// ============================================================
+// JAR CONFIGURATION
+// ============================================================
+
+jar {
+    from('src') {
+        into 'backup/src'
+    }
+
+    from('vendordeps') {
+        into 'backup/vendordeps'
+    }
+
+    from('build.gradle') {
+        into 'backup'
+    }
+}
+
+// ============================================================
+// JAVA COMPILER CONFIGURATION
+// ============================================================
+
+tasks.withType(JavaCompile).configureEach {
+>>>>>>> Stashed changes
     options.compilerArgs.add '-XDstringConcat=inline'
+    options.compilerArgs.add '-proc:full'
 }
 
 //For Advantage Kit
