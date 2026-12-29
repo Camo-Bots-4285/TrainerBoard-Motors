@@ -4,8 +4,8 @@ import static edu.wpi.first.units.Units.*;
 
 import java.util.function.Supplier;
 
+import org.littletonrobotics.junction.Logger;
 
-<<<<<<< Updated upstream
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.units.measure.Angle;
@@ -20,18 +20,8 @@ import frc.lib.util.LoggerHelper;
 import frc.robot.Constants.IntakeConstants;
 import frc.robot.Constants.DoubleMotorConstants.Setpoint;
 import frc.robot.Constants.IntakeConstants.IntakeOptions;
-=======
-import org.wpilib.units.measure.Angle;
-import org.wpilib.command3.Command;
-import org.wpilib.command3.Mechanism;
-import org.wpilib.command3.Scheduler;
 
-import frc.lib.io.motor.MotorIO.PIDSlot;
-import frc.lib.actuators.flywheel.FlywheelActuator;
->>>>>>> Stashed changes
-
-
-public class Turret implements Mechanism, AutoCloseable{
+public class Turret extends SubsystemBase{
 
     private final FlywheelMechanism<?> Yaw;
     private final FlywheelMechanism<?> Pitch;
@@ -40,11 +30,9 @@ public class Turret implements Mechanism, AutoCloseable{
     {
         this.Yaw = Yaw;
         this.Pitch = Pitch;
-
-        Scheduler.getDefault().addPeriodic(this::periodic);
     }
 
-
+@Override
     public void periodic()
     {
         LoggerHelper.recordCurrentCommand(IntakeConstants.NAME, this);
@@ -56,12 +44,12 @@ public class Turret implements Mechanism, AutoCloseable{
    
 public Command setPoint (Angle target){
  return this.run(
-    c-> {
+    ()-> {
 
         Yaw.runUnprofiledPosition(target,PIDSlot.SLOT_0);
 
     }
- ).named("Go to" + target.in(Rotations));
+ ).withName("Go to" + target.in(Rotations));
 
 
 }
@@ -88,7 +76,7 @@ public Command setAim(Supplier<Angle> rawPitch, Supplier<Angle> rawYaw){
 
 
     return this.run(
-        c-> {
+        ()-> {
 
             Angle Yaw_ = turretFilter(rawYaw.get());
             Angle Pitch_ = rawPitch.get();
@@ -100,15 +88,7 @@ public Command setAim(Supplier<Angle> rawPitch, Supplier<Angle> rawYaw){
 
 
 
-    ).named("SetAim");
+    );
 
 }
-
-    /** Closes all underlying actuators and releases resources. */
-    @Override
-    public void close() {
-        Yaw.close();
-        Pitch.close();
-    }
-
 }

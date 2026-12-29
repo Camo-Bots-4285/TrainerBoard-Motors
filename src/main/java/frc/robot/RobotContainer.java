@@ -109,12 +109,6 @@ public class RobotContainer {
     //     btn_7.whileTrue(m_intake.setPoint(Degrees.of(0)));
     //    btn_5.whileTrue(m_intake.setPoint(Degrees.of(90)));
     //    btn_8.whileTrue(m_intake.setPoint(Degrees.of(-90)));
-<<<<<<< Updated upstream
-=======
-
-       // TODO: Find replacement for SmartDashboard things
-       //SmartDashboard.putData("Intake",m_intake.setSetpoint(IntakeOptions.INTAKE));
->>>>>>> Stashed changes
 
     //     btn_4.whileTrue(m_intake.setSetpoint(IntakeOptions.INTAKE));
     //     btn_3.whileTrue(m_intake.setSetpoint(IntakeOptions.UNJAM));
@@ -167,12 +161,7 @@ m_Turret.setDefaultCommand(m_Turret.setAim(()-> Degrees.of(0),()-> Degrees.of(0)
      * @return the command to run in autonomous mode
      */
     public Command getAutonomousCommand() {
-<<<<<<< Updated upstream
         return AutoBuilder.buildAuto("Test");
-=======
-        return Command.noRequirements(coroutine -> {}).named("No Command");
-        //return AutoBuilder.buildAuto("Test");
->>>>>>> Stashed changes
     }
 
 }

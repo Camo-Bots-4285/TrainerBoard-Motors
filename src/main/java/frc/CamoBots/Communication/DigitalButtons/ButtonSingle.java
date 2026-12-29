@@ -1,14 +1,8 @@
 package frc.CamoBots.Communication.DigitalButtons;
 
-<<<<<<< Updated upstream
 import edu.wpi.first.networktables.NetworkTable;
 import edu.wpi.first.networktables.NetworkTableEntry;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
-=======
-import org.wpilib.networktables.NetworkTable;
-import org.wpilib.networktables.NetworkTableEntry;
-import org.wpilib.command3.Trigger;
->>>>>>> Stashed changes
 
 /**
  * ButtonSingle

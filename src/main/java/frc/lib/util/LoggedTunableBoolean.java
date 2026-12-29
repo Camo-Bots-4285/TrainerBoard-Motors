@@ -1,19 +1,20 @@
-
 package frc.lib.util;
 
+// Code inspired by FRC 6328
+// http://github.com/Mechanical-Advantage
+//
+// Use of this source code is governed by an MIT-style
+// license that can be found in the LICENSE file at
+// the root directory of this project.
 import frc.robot.Constants;
-<<<<<<< Updated upstream
 
 import org.littletonrobotics.junction.networktables.LoggedNetworkBoolean;
 
 import java.util.Arrays;
-=======
->>>>>>> Stashed changes
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
-<<<<<<< Updated upstream
 
 /**
  * A tunable boolean value that can be adjusted from the dashboard during tuning.
@@ -32,67 +33,75 @@ import java.util.function.Consumer;
  *     // Auto-align is enabled
  * }
  * }</pre>
-=======
-
-import org.wpilib.tunable.TunableBoolean;
-import org.wpilib.tunable.Tunables;
-
-/**
- * A tunable boolean value that can be adjusted from the dashboard during tuning.
->>>>>>> Stashed changes
  */
-public class LoggedTunableBoolean implements BooleanSupplier, AutoCloseable {
-
+public class LoggedTunableBoolean implements BooleanSupplier {
     private static final String tableKey = "Tuning";
 
     private final String key;
     private boolean hasDefault = false;
     private boolean defaultValue;
-    private TunableBoolean dashboardBoolean;
-    private final Map<Integer, Boolean> lastHasChangedValues = new HashMap<>();
+    private LoggedNetworkBoolean dashboardBoolean;
+    private Map<Integer, Boolean> lastHasChangedValues = new HashMap<>();
 
+    /**
+     * Create a new LoggedTunableBoolean
+     *
+     * @param dashboardKey Key on dashboard
+     */
     public LoggedTunableBoolean(String dashboardKey) {
         this.key = tableKey + "/" + dashboardKey;
     }
 
+    /**
+     * Create a new LoggedTunableBoolean with the default value
+     *
+     * @param dashboardKey Key on dashboard
+     * @param defaultValue Default value
+     */
     public LoggedTunableBoolean(String dashboardKey, boolean defaultValue) {
         this(dashboardKey);
         initDefault(defaultValue);
     }
 
+    /**
+     * Set the default value of the boolean. The default value can only be set once.
+     *
+     * @param defaultValue The default value
+     */
     public void initDefault(boolean defaultValue) {
         if (!hasDefault) {
             hasDefault = true;
             this.defaultValue = defaultValue;
-<<<<<<< Updated upstream
             if (Constants.tuningMode) {
                 dashboardBoolean = new LoggedNetworkBoolean(key, defaultValue);
-=======
-
-            if (Constants.TUNING_MODE) {
-                dashboardBoolean = Tunables.addBoolean(key, defaultValue);
->>>>>>> Stashed changes
             }
         }
     }
 
+    /**
+     * Get the current value, from dashboard if available and in tuning mode.
+     *
+     * @return The current value if in tuning mode, false otherwise.
+     */
     public boolean get() {
-<<<<<<< Updated upstream
         if (!hasDefault) {
             return false;
         } else {
             return Constants.tuningMode ? dashboardBoolean.get() : defaultValue;
         }
-=======
-        if (!hasDefault) return false;
-        return Constants.TUNING_MODE ? dashboardBoolean.get() : defaultValue;
->>>>>>> Stashed changes
     }
 
+    /**
+     * Checks whether the boolean has changed since our last check
+     *
+     * @param id Unique identifier for the caller to avoid conflicts when shared between multiple
+     *     objects. Recommended approach is to pass the result of "hashCode()"
+     * @return True if the boolean has changed since the last time this method was called, false
+     *     otherwise.
+     */
     public boolean hasChanged(int id) {
         boolean currentValue = get();
         Boolean lastValue = lastHasChangedValues.get(id);
-
         if (lastValue == null || currentValue != lastValue) {
             lastHasChangedValues.put(id, currentValue);
             return true;
@@ -101,7 +110,6 @@ public class LoggedTunableBoolean implements BooleanSupplier, AutoCloseable {
         return false;
     }
 
-<<<<<<< Updated upstream
     /**
      * Runs action if any of the tunableBooleans have changed
      *
@@ -122,43 +130,18 @@ public class LoggedTunableBoolean implements BooleanSupplier, AutoCloseable {
             boolean[] array2 = new boolean[array.length];
             for (int i = 0; i < array.length; i++) {
                 array2[i] = array[i].booleanValue();
-=======
-    public static void ifChanged(int id, Consumer<boolean[]> action,
-            LoggedTunableBoolean... tunableBooleans) {
-
-        boolean changed = false;
-
-        for (LoggedTunableBoolean tunable : tunableBooleans) {
-            if (tunable.hasChanged(id)) changed = true;
-        }
-
-        if (changed) {
-            boolean[] values = new boolean[tunableBooleans.length];
-
-            for (int i = 0; i < tunableBooleans.length; i++) {
-                values[i] = tunableBooleans[i].get();
->>>>>>> Stashed changes
             }
-
-            action.accept(values);
+            action.accept(array2);
         }
     }
 
-    public static void ifChanged(int id, Runnable action,
-            LoggedTunableBoolean... tunableBooleans) {
+    /** Runs action if any of the tunableBooleans have changed */
+    public static void ifChanged(int id, Runnable action, LoggedTunableBoolean... tunableBooleans) {
         ifChanged(id, values -> action.run(), tunableBooleans);
     }
 
     @Override
     public boolean getAsBoolean() {
         return get();
-    }
-
-    @Override
-    public void close() {
-        if (dashboardBoolean != null) {
-            dashboardBoolean.close();
-            dashboardBoolean = null;
-        }
     }
 }

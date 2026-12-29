@@ -1,16 +1,13 @@
 package frc.robot.HumanInterface;
 
-<<<<<<< Updated upstream
 import edu.wpi.first.networktables.NetworkTable;
 import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
-=======
-import org.wpilib.networktables.NetworkTable;
-import org.wpilib.networktables.NetworkTableInstance;
->>>>>>> Stashed changes
 import frc.CamoBots.Communication.DigitalButtons.ButtonGroup;
 import frc.CamoBots.Communication.DigitalButtons.CustomAutoBuilder;
+import frc.CamoBots.Helpers.CommandHelper;
+
 
 
 /**
@@ -21,7 +18,7 @@ import frc.CamoBots.Communication.DigitalButtons.CustomAutoBuilder;
  * 
  * Buttons are grouped and tied to NetworkTables entries for dashboard control.
  */
-public class CoDriver {
+public class CoDriver extends SubsystemBase {
     /**
      * Constructor
      * 

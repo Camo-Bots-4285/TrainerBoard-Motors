@@ -18,17 +18,6 @@ import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.SparkFlex;
 import com.revrobotics.spark.config.SparkBaseConfig;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
-<<<<<<< Updated upstream
-=======
-
-import frc.lib.io.motor.MotorIO;
-import frc.lib.io.motor.MotorIO.ControlType;
-import frc.lib.io.motor.MotorIO.MotorIOInputs;
-import frc.lib.io.motor.MotorIO.PIDSlot;
-import frc.lib.util.Device;
-import frc.lib.util.PID;
-
->>>>>>> Stashed changes
 import com.revrobotics.spark.config.SparkFlexConfig;
 import com.revrobotics.spark.config.SparkMaxConfig;
 
@@ -281,14 +270,10 @@ public class MotorIORev implements MotorIO {
      * @param inputs Motor input structure to populate.
      */
     @Override
-<<<<<<< Updated upstream
     public void updateInputs(MotorInputs inputs)
     {
       
         inputs.connected = false; // default each loop
-=======
-public void updateInputs(MotorIOInputs inputs) {
->>>>>>> Stashed changes
 
         //Updated connection to true if connected
         ifOk(motor, motor::getBusVoltage, (voltage) -> {
@@ -315,13 +300,8 @@ public void updateInputs(MotorIOInputs inputs) {
         // silently dropped when writing logs and throws when reading them back during replay.
         inputs.torqueCurrent = Amps.of(UNSUPPORTED_SIGNAL);
 
-<<<<<<< Updated upstream
         ifOk(motor, motor::getMotorTemperature,
             (value) -> inputs.temperature = Celsius.of(value));
-=======
-    // REVLib exposes no torque-producing current signal
-    inputs.torqueCurrent = Amps.of(Double.NaN);
->>>>>>> Stashed changes
 
 
         boolean isRunningPositionControl = isRunningPositionControl();
@@ -626,6 +606,11 @@ public void updateInputs(MotorIOInputs inputs) {
                 PersistMode.kNoPersistParameters
             )
         );
+    }
+
+    @Override
+    public  int getNumberOfMotors() {
+        return followers.length + 1;
     }
 
     @Override

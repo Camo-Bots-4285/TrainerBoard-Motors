@@ -10,7 +10,6 @@ import com.revrobotics.spark.SparkSim;
 import com.revrobotics.spark.config.SparkBaseConfig;
 import com.revrobotics.spark.config.SparkFlexConfig;
 
-<<<<<<< Updated upstream
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularAcceleration;
@@ -20,17 +19,6 @@ import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.wpilibj.RobotController;
 import frc.lib.util.Device;
 
-=======
-import frc.lib.util.Device;
-
-import org.wpilib.math.system.DCMotor;
-import org.wpilib.units.measure.Angle;
-import org.wpilib.units.measure.AngularVelocity;
-import org.wpilib.units.measure.Time;
-
-import org.wpilib.system.RobotController;
-
->>>>>>> Stashed changes
 
 /**
  * Simulated implementation of {@link MotorIORev} for REV Robotics motors using WPILib simulation.
@@ -56,6 +44,9 @@ public class MotorIORevSim extends MotorIORev implements MotorIOSim {
     // program started, so starting from zero would make the first simulation timestep as long as
     // the robot code has been running and launch the mechanism to its limit on the first loop.
     private Time lastTime = RobotController.getMeasureTime();
+
+    private final double rotorToSensorRatio;
+    private final double sensorToMechanismRatio;
     private AngularVelocity velocity = RotationsPerSecond.zero();
 
     /**
@@ -77,10 +68,15 @@ public class MotorIORevSim extends MotorIORev implements MotorIOSim {
         String name,
         SparkBaseConfig config,
         Device.CAN CAN,
+        double rotorToSensorRatio,
+        double sensorToMechanismRatio,
         DCMotor gearBox,
         RevFollower... followerData)
     {
         super(name, config, CAN, followerData);
+
+        this.rotorToSensorRatio = rotorToSensorRatio;
+        this.sensorToMechanismRatio = sensorToMechanismRatio;
 
         if (config instanceof SparkFlexConfig) {
             simState = new SparkFlexSim((SparkFlex) motor, gearBox);
@@ -98,7 +94,7 @@ public class MotorIORevSim extends MotorIORev implements MotorIOSim {
     }
 
     @Override
-    public void setMechanismVelocity(AngularVelocity velocity) {
+    public void setRotorVelocity(AngularVelocity velocity) {
         this.velocity = velocity;
     }
 
@@ -114,18 +110,34 @@ public class MotorIORevSim extends MotorIORev implements MotorIOSim {
      * rotations.
      */
     @Override
-<<<<<<< Updated upstream
     public void setPosition(Angle position) {
         simState.setPosition(position.in(Rotations));
-=======
-    public void setMechanismPosition(Angle position) {
-        //TODO:set load?
-      //  simState.setsetPosition(position.in(Rotations));
->>>>>>> Stashed changes
+    }
+
+    /**
+     * Not supported. {@link SparkSim} models the motor from velocity alone and has no acceleration
+     * input, so there is nothing to forward this to. Overridden explicitly so it is clear this is
+     * deliberate rather than a missing implementation.
+     */
+    @Override
+    public void setRotorAcceleration(AngularAcceleration acceleration) {
+        // Intentionally empty -- see javadoc.
     }
 
     @Override
-    public void updateInputs(MotorIOInputs inputs) {
+    public double getRotorToSensorRatio()
+    {
+        return rotorToSensorRatio;
+    }
+
+    @Override
+    public double getSensorToMechanismRatio()
+    {
+        return sensorToMechanismRatio;
+    }
+
+    @Override
+    public void updateInputs(MotorInputs inputs) {
 
         simState.setBusVoltage(RobotController.getBatteryVoltage());
 
@@ -148,13 +160,13 @@ public class MotorIORevSim extends MotorIORev implements MotorIOSim {
         // Signals the REV simulation cannot provide. These are logged as NaN rather than null:
         // AdvantageKit silently drops null fields when writing logs and throws when reading them
         // back during replay.
-        inputs.torqueCurrent = Amps.of(Double.NaN);
+        inputs.torqueCurrent = Amps.of(UNSUPPORTED_SIGNAL);
 
-        inputs.temperature = Celsius.of(Double.NaN);
+        inputs.temperature = Celsius.of(UNSUPPORTED_SIGNAL);
 
-        inputs.activeTrajectoryPosition = Rotations.of(Double.NaN);
+        inputs.activeTrajectoryPosition = Rotations.of(UNSUPPORTED_SIGNAL);
 
-        inputs.activeTrajectoryVelocity = RotationsPerSecond.of(Double.NaN);
+        inputs.activeTrajectoryVelocity = RotationsPerSecond.of(UNSUPPORTED_SIGNAL);
 
         inputs.controlType = getCurrentControlType();
 

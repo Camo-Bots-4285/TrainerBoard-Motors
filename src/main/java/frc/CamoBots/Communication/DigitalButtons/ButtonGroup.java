@@ -1,18 +1,9 @@
 package frc.CamoBots.Communication.DigitalButtons;
 
-<<<<<<< Updated upstream
 import edu.wpi.first.networktables.NetworkTable;
 import edu.wpi.first.networktables.NetworkTableEntry;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
-=======
-import org.wpilib.networktables.NetworkTable;
-import org.wpilib.networktables.NetworkTableEntry;
-import org.wpilib.command3.Command;
-import org.wpilib.command3.Mechanism;
-import org.wpilib.command3.Scheduler;
-import org.wpilib.command3.Trigger;
->>>>>>> Stashed changes
 
 /**
  * ButtonGroup
@@ -31,7 +22,7 @@ import org.wpilib.command3.Trigger;
  * @author CD
  * @since 2025 FRC Off Season
  */
-public class ButtonGroup implements Mechanism {
+public class ButtonGroup extends SubsystemBase {
 
     private final NetworkTableEntry[] buttons;    // Button entries on NetworkTables
     private final String[] buttonNames;           // Corresponding button names
@@ -59,8 +50,6 @@ public class ButtonGroup implements Mechanism {
             buttons[0].setBoolean(true);
             lastActiveIndex = 0;
         }
-
-        Scheduler.getDefault().addPeriodic(this::periodic);
     }
 
     /**
@@ -127,6 +116,7 @@ public class ButtonGroup implements Mechanism {
      * Ensures only one button remains active at any time.
      * Uses event-driven logic to minimize unnecessary writes.
      */
+    @Override
     public void periodic() {
         int newActiveIndex = getChangedButtonIndex();
 

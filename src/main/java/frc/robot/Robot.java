@@ -34,15 +34,11 @@ public class Robot extends LoggedRobot {
     // and put our autonomous chooser on the dashboard.
     m_robotContainer = new RobotContainer();
 
-<<<<<<< Updated upstream
     //Initalizes Advantage kit logger
     AdvantageKitLogger.initialize(this, Ports.REV_pdh.id());
 
     //Turn off no controleller warning if not a real robot
     DriverStation.silenceJoystickConnectionWarning(!Robot.isReal());
-=======
-    public Robot() {
->>>>>>> Stashed changes
 
     //This will build and auto in the start to make pathplanner run faster
     // DO THIS AFTER CONFIGURATION OF YOUR DESIRED PATHFINDER
@@ -52,14 +48,9 @@ public class Robot extends LoggedRobot {
   @Override
   public void robotPeriodic() {
 
-<<<<<<< Updated upstream
     CommandScheduler.getInstance().run(); 
 
     Logger.recordOutput("Robot/Time", Timer.getMatchTime());
-=======
-        // Silence joystick warning when not on a real robot
-        //DriverStation.silenceJoystickConnectionWarning(!isReal());
->>>>>>> Stashed changes
 
   }
 
@@ -113,17 +104,8 @@ public class Robot extends LoggedRobot {
   @Override
   public void teleopPeriodic() {}
 
-<<<<<<< Updated upstream
   @Override
   public void teleopExit() {}
-=======
-        // Runs the Scheduler. This is responsible for polling buttons, adding
-        // newly-scheduled commands, running already-scheduled commands, removing
-        // finished or interrupted commands, and running subsystem periodic() methods.
-        // This must be called from the robot's periodic block in order for anything in
-        // the Command-based framework to work.
-        Scheduler.getDefault().run();
->>>>>>> Stashed changes
 
   @Override
   public void testInit() {
